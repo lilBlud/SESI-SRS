@@ -6,7 +6,7 @@ SESI SRS operates on a **Strict Dual-Target Architecture**:
 
 ```
                        ┌──────────────────────────────────────────┐
-                       │            mobile-frontend               │
+                       │                frontend                  │
                        │           (React 19 + Vite)              │
                        └────────────────────┬─────────────────────┘
                                             │
@@ -27,7 +27,7 @@ SESI SRS operates on a **Strict Dual-Target Architecture**:
                    │                                                 │
                    ▼                                                 ▼
         ┌───────────────────────┐                         ┌───────────────────────┐
-        │    mobile-backend     │                         │    Supabase Cloud     │
+        │     backend/api       │                         │    Supabase Cloud     │
         │  (ASP.NET Core 10)    │                         │  (Managed PostgreSQL) │
         └──────────┬────────────┘                         └───────────────────────┘
                    │
@@ -43,12 +43,12 @@ SESI SRS operates on a **Strict Dual-Target Architecture**:
 
 ### Invariant Rules for Developers & Agents:
 1. **Local Folder Isolation:**
-   - In local development (`npm run dev`), the frontend communicates **only** with `mobile-backend` (`http://localhost:5195`), targeting local Microsoft SQL Server 2019 (`SesiSrs`).
-   - If `mobile-backend` is offline, `BackendContext` surfaces an offline banner. It **never** silently falls back to mutate production Supabase data.
+   - In local development (`npm run dev`), the frontend communicates **only** with `backend/api` (`http://localhost:5195`), targeting local Microsoft SQL Server 2019 (`SesiSrs`).
+   - If `backend/api` is offline, `BackendContext` surfaces an offline banner. It **never** silently falls back to mutate production Supabase data.
 2. **Git Repo / Cloudflare Isolation:**
    - The production build (`npm run build`) deployed to Cloudflare Pages uses `supabaseProvider`, communicating directly with Supabase Cloud 24/7 without dependency on any local machine.
 3. **Facade Backward Compatibility:**
-   - [`src/utils/supabaseClient.js`](mobile-frontend/src/utils/supabaseClient.js) serves as a facade re-exporting methods from [`src/services/`](mobile-frontend/src/services/). Never break exports here.
+   - [`src/utils/supabaseClient.js`](../frontend/src/utils/supabaseClient.js) serves as a facade re-exporting methods from [`src/services/`](../frontend/src/services/). Never break exports here.
 
 ---
 
@@ -56,32 +56,35 @@ SESI SRS operates on a **Strict Dual-Target Architecture**:
 
 ```
 SESI SRS/
-├── ARCHITECTURE.md                             # This file (AI system map & rules)
-├── mobile-backend/                             # ASP.NET Core 10 Web API
-│   ├── DTOs/                                   # Typed record request/response models
-│   │   ├── GlossaryDtos.cs
-│   │   ├── QuizDtos.cs
-│   │   ├── UserDtos.cs
-│   │   └── VisitorDtos.cs
-│   ├── Services/                               # Domain services & business rules
-│   │   ├── IGlossaryService.cs / GlossaryService.cs
-│   │   ├── IQuizService.cs / QuizService.cs
-│   │   ├── IUserService.cs / UserService.cs
-│   │   ├── IVisitorService.cs / VisitorService.cs
-│   │   └── StreakService.cs
-│   ├── Endpoints/                              # Thin minimal HTTP routers
-│   │   ├── GlossaryEndpoints.cs
-│   │   ├── QuizEndpoints.cs
-│   │   ├── UserEndpoints.cs
-│   │   ├── VisitorEndpoints.cs
-│   │   ├── AuthEndpoints.cs
-│   │   └── AdminEndpoints.cs
-│   ├── Data/                                   # AppDbContext & DbInitializer
-│   └── Models/                                 # EF Core Database Entities
-├── mobile-backend.Tests/                       # xUnit Automated Test Suite
-│   ├── StreakServiceTests.cs                   # Consecutive days, timezone, broken streak tests
-│   └── QuizServiceTests.cs                     # Leaderboard scoring & mock exclusions
-└── mobile-frontend/                            # React 19 PWA
+├── docs/ARCHITECTURE.md                        # This file (AI system map & rules)
+├── scripts/                                    # Independent dev & deploy scripts
+├── videos/                                     # Promo/motion video subprojects
+├── backend/
+│   ├── api/                                    # ASP.NET Core 10 Web API (pure REST)
+│   │   ├── DTOs/                               # Typed record request/response models
+│   │   │   ├── GlossaryDtos.cs
+│   │   │   ├── QuizDtos.cs
+│   │   │   ├── UserDtos.cs
+│   │   │   └── VisitorDtos.cs
+│   │   ├── Services/                           # Domain services & business rules
+│   │   │   ├── IGlossaryService.cs / GlossaryService.cs
+│   │   │   ├── IQuizService.cs / QuizService.cs
+│   │   │   ├── IUserService.cs / UserService.cs
+│   │   │   ├── IVisitorService.cs / VisitorService.cs
+│   │   │   └── StreakService.cs
+│   │   ├── Endpoints/                          # Thin minimal HTTP routers
+│   │   │   ├── GlossaryEndpoints.cs
+│   │   │   ├── QuizEndpoints.cs
+│   │   │   ├── UserEndpoints.cs
+│   │   │   ├── VisitorEndpoints.cs
+│   │   │   ├── AuthEndpoints.cs
+│   │   │   └── AdminEndpoints.cs
+│   │   ├── Data/                               # AppDbContext & DbInitializer
+│   │   └── Models/                             # EF Core Database Entities
+│   └── tests/                                  # xUnit Automated Test Suite
+│       ├── StreakServiceTests.cs               # Consecutive days, timezone, broken streak tests
+│       └── QuizServiceTests.cs                 # Leaderboard scoring & mock exclusions
+└── frontend/                                   # React 19 PWA
     ├── src/
     │   ├── services/                           # High-level domain service layer
     │   │   ├── apiConfig.js                    # Base URLs & environment constants
@@ -124,24 +127,24 @@ SESI SRS/
 ### Frontend
 ```bash
 # Start Vite local development server (port 5196)
-npm run dev --prefix mobile-frontend
+npm run dev --prefix frontend
 
 # Run Vitest test suite
-npm test --prefix mobile-frontend
+npm test --prefix frontend
 
-# Build for Cloudflare Pages production
-npm run build --prefix mobile-frontend
+# Build for production / IIS (or run .\scripts\deploy-frontend.ps1)
+npm run build --prefix frontend
 ```
 
 ### Backend
 ```bash
 # Run local C# backend connected to SQL Server (port 5195)
-dotnet run --project mobile-backend/mobile-backend.csproj --urls "http://localhost:5195"
+dotnet run --project backend/api/mobile-backend.csproj --urls "http://localhost:5195"
 
 # Run xUnit test suite
-dotnet test mobile-backend.Tests/mobile-backend.Tests.csproj
+dotnet test backend/tests/mobile-backend.Tests.csproj
 
-# Build backend assembly
-dotnet build mobile-backend/mobile-backend.csproj
+# Build backend assembly (or run .\scripts\deploy-backend.ps1)
+dotnet build backend/api/mobile-backend.csproj
 ```
 

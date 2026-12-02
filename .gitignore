@@ -31,7 +31,8 @@ brag-output/
 
 # Local build and publish directories
 publish-backend/
-mobile-backend/wwwroot/
+publish-frontend/
+backend/api/wwwroot/
 
 # Agents
 .agents/
@@ -43,6 +44,9 @@ skills-lock.json
 !.dev.vars.example
 .env*
 !.env.example
+**/appsettings.Production.json
+**/appsettings.Local.json
+**/appsettings.*.local.json
 
 # Graphify Cache & State
 graphify-out/cache/
@@ -51,8 +55,13 @@ graphify-out/.graphify*
 # Local tools and subprojects
 .codex/
 OpenMontage/
-my-video/
+videos/my-video/
 AI editor/
 .aider-desk/
 
-aiden-video/public/video/*.mp4
+# Own repo: lilBlud/aiden.git
+videos/aiden-video/
+
+# Threat model reports (may describe vulnerabilities)
+threat-model/
+

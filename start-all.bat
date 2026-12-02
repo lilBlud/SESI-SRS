@@ -8,10 +8,10 @@ echo ========================================================
 for /f "tokens=5" %%a in ('netstat -aon ^| findstr :5195 ^| findstr LISTENING') do taskkill /f /pid %%a >nul 2>&1
 for /f "tokens=5" %%a in ('netstat -aon ^| findstr :5196 ^| findstr LISTENING') do taskkill /f /pid %%a >nul 2>&1
 
-start "SESI SSMS Backend (Port 5195)" cmd /k "cd /d "%~dp0mobile-backend" && dotnet watch"
+start "SESI SSMS Backend (Port 5195)" cmd /k "cd /d "%~dp0backend\api" && dotnet watch"
 
 timeout /t 3 /nobreak >nul
 
-start "SESI Mobile Frontend (Port 5196)" cmd /k "cd /d "%~dp0mobile-frontend" && npm run dev"
+start "SESI Mobile Frontend (Port 5196)" cmd /k "cd /d "%~dp0frontend" && npm run dev"
 
 echo Done! Both servers are launching in separate persistent windows.
