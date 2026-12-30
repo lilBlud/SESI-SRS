@@ -239,7 +239,7 @@ export function ProfileTab({ user, bookmarkActions, onUpdateUser, setActiveTab }
 
       {/* Support Footer */}
       <footer className="pt-2 pb-20 lg:pb-12 text-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
-        SESI INSIGHT • Strategy &amp; Sustainability (SRS) • Sabah Electricity Sdn. Bhd.
+        © 2026 Sabah Electricity • SESI INSIGHT
       </footer>
 
       {/* Floating Si Gaman Inquiry & Support Widget (Profile Only) */}
