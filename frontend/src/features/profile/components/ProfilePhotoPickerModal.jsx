@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { InstagramPhotoCropper } from '../../../components/ui';
+import { AVATAR_PRESETS, getDeterministicAvatar } from '../../../utils/avatarPresets';
 
 export function ProfilePhotoPickerModal({
   isOpen,
@@ -15,7 +16,12 @@ export function ProfilePhotoPickerModal({
   const galleryInputRef = useRef(null);
   const cameraInputRef = useRef(null);
 
-  const displayName = user?.preferredName || username;
+  const previewAvatar = user?.profilePicture || getDeterministicAvatar(user?.staffId || user?.email || username);
+
+  const handleSelectPresetAvatar = async (dataUri) => {
+    await onSavePhoto(dataUri);
+    onClose();
+  };
 
   const handlePhotoFileSelected = (file) => {
     if (!file) return;
@@ -70,19 +76,49 @@ export function ProfilePhotoPickerModal({
 
             {/* Current avatar preview */}
             <div className="w-20 h-20 rounded-full mx-auto mb-3 overflow-hidden border-2 border-emerald-500 shadow-lg shadow-emerald-500/20 p-0.5 bg-white dark:bg-slate-800">
-              {user?.profilePicture ? (
-                <img src={user.profilePicture} alt="Current profile" className="w-full h-full object-cover rounded-full" />
-              ) : (
-                <div className="w-full h-full bg-gradient-brand-oklch text-white flex items-center justify-center text-3xl font-black rounded-full">
-                  {displayName.charAt(0).toUpperCase()}
-                </div>
-              )}
+              <img src={previewAvatar} alt="Current profile avatar" className="w-full h-full object-cover rounded-full" />
             </div>
 
-            <h3 className="text-[18px] font-black text-slate-900 dark:text-white">Change Profile Photo</h3>
-            <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-1 mb-5 leading-relaxed">
-              Snap a new picture or choose from your library with Instagram-style crop & scale
+            <h3 className="text-[18px] font-black text-slate-900 dark:text-white">Change Profile Avatar</h3>
+            <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-1 mb-4 leading-relaxed">
+              Pick a preset avatar or upload your own photo
             </p>
+
+            {/* Preset Avatar Picker Grid (4x2) */}
+            <div className="mb-4 text-left">
+              <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 text-center">
+                Pick an Avatar
+              </div>
+              <div className="grid grid-cols-4 gap-2.5">
+                {AVATAR_PRESETS.map(preset => {
+                  const isSelected = user?.profilePicture === preset.dataUri;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      disabled={uploadingPhoto}
+                      onClick={() => handleSelectPresetAvatar(preset.dataUri)}
+                      title={preset.label}
+                      aria-label={`Select ${preset.label} avatar`}
+                      className={`group flex flex-col items-center gap-1 p-1.5 rounded-2xl border transition-all active:scale-95 disabled:opacity-50 ${
+                        isSelected
+                          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 ring-2 ring-emerald-500/30'
+                          : 'border-slate-200/80 dark:border-slate-700/80 hover:border-emerald-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <img
+                        src={preset.dataUri}
+                        alt={preset.label}
+                        className="w-11 h-11 rounded-full object-cover shadow-xs"
+                      />
+                      <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 truncate max-w-full">
+                        {preset.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <div className="space-y-2.5">
               {/* Option 1: Take Photo */}

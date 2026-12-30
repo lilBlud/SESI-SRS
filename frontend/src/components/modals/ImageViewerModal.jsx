@@ -1,7 +1,7 @@
 import React, { useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, m } from 'motion/react';
-import { saveImage } from '../ui';
+import { StaffWatermarkOverlay, saveImage } from '../ui';
 import { MODAL_BACKDROP, MODAL_DIALOG } from '../../utils/motionConfig';
 
 export function ImageViewerModal({
@@ -111,6 +111,8 @@ export function ImageViewerModal({
           alt={`Poster preview ${currentIdx + 1}`}
           className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl transition-[transform,opacity] duration-250 ring-1 ring-white/10"
         />
+
+        <StaffWatermarkOverlay text={watermarkText} className="z-20" />
 
         {/* Previous Image Chevron */}
         {images.length > 1 && (

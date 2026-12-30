@@ -1,5 +1,5 @@
 import React from 'react';
-import { PostImageSlider, saveImage } from '../../../components/ui';
+import { PostImageSlider, StaffWatermarkOverlay, saveImage } from '../../../components/ui';
 import { formatStaffWatermark } from '../../../utils/imageUtils';
 import { unpackPosterImages } from '../../../domain/glossaryModel';
 import { getColor } from '../../../utils/constants';
@@ -71,12 +71,13 @@ export function PosterFeedCard({ post, bookmarked, onToggleBookmark, onImageClic
         </div>
 
         {hasImages && (
-          <div className="space-y-2 mb-3">
+          <div className="space-y-2 mb-3 relative overflow-hidden rounded-xl">
             <PostImageSlider
               images={allImages}
               title={post.title}
               onImageClick={(idx) => onImageClick(allImages, idx)}
             />
+            <StaffWatermarkOverlay text={watermarkText || formatStaffWatermark()} />
           </div>
         )}
 

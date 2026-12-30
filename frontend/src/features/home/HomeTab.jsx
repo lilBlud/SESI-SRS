@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { FullLeaderboardModal, ImageViewerModal, EditPreferredNameModal } from '../../components/modals';
+import { FullLeaderboardModal, ImageViewerModal } from '../../components/modals';
 import { currentMonth, CATEGORIES } from '../../utils/constants';
 import { summarizePosters, filterPosters, getPosterYear } from '../../domain/glossaryModel';
-import { getInfographicsDirect, getLeaderboardDirect, updatePreferredNameDirect } from '../../utils/supabaseClient';
+import { getInfographicsDirect, getLeaderboardDirect } from '../../utils/supabaseClient';
 import { getScrollBehavior } from '../../utils/motionConfig';
 import { formatStaffWatermark } from '../../utils/imageUtils';
 import {
@@ -19,7 +19,6 @@ export function HomeTab({
   setActiveTab,
   isDark,
   bookmarkActions,
-  onUpdateUser,
   visitorStats,
   triggerInstallPrompt
 }) {
@@ -34,12 +33,10 @@ export function HomeTab({
   const [loadingLb, setLoadingLb] = useState(true);
   const [showFullLb, setShowFullLb] = useState(false);
   const [imgViewerPost, setImgViewerPost] = useState(null); // { images, idx }
-  const [showEditNameModal, setShowEditNameModal] = useState(false);
 
   const preferredName = (user?.preferredName || '').trim();
   const realFullName = (user?.fullName || user?.username || user?.email || 'User').trim();
   const greetingName = preferredName || realFullName.split(' ')[0] || 'User';
-  const USERNAME = preferredName || realFullName;
   const watermarkText = formatStaffWatermark(user);
 
   const catScrollRef = useRef(null);
@@ -128,13 +125,6 @@ export function HomeTab({
       setTimeout(() => setIsRefreshing(false), 500);
     }
   }, [fetchLeaderboard]);
-
-  const handleSavePreferredName = async (newName) => {
-    const usernameTarget = user || user?.email || user?.fullName || realFullName;
-    await updatePreferredNameDirect(usernameTarget, newName);
-    if (onUpdateUser) onUpdateUser({ preferredName: newName });
-    fetchLeaderboard();
-  };
 
   return (
     <div className="animate-slideUp">
@@ -432,7 +422,10 @@ export function HomeTab({
         user={user}
         streak={streak}
         isDark={isDark}
-        onEditNameClick={() => setShowEditNameModal(true)}
+        onTakeQuiz={() => {
+          setShowFullLb(false);
+          setActiveTab('quiz');
+        }}
       />
 
       {/* Fullscreen Image Viewer Modal */}
@@ -443,15 +436,6 @@ export function HomeTab({
         currentIndex={imgViewerPost?.idx || 0}
         onChangeIndex={(newIdx) => setImgViewerPost(prev => prev ? ({ ...prev, idx: newIdx }) : null)}
         watermarkText={watermarkText}
-      />
-
-      {/* Edit Preferred Name Modal */}
-      <EditPreferredNameModal
-        isOpen={showEditNameModal}
-        onClose={() => setShowEditNameModal(false)}
-        currentName={user?.preferredName || ''}
-        fullName={user?.fullName || USERNAME}
-        onSave={handleSavePreferredName}
       />
     </div>
   );

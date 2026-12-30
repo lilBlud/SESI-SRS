@@ -1,6 +1,6 @@
 import React from 'react';
 import { getCatMeta, getColor } from '../../../utils/constants';
-import { CorporatePerformanceChart } from '../../../components/ui';
+import { CorporatePerformanceChart, StaffWatermarkOverlay } from '../../../components/ui';
 import { isMathFormula, normalizeGlossaryTerm } from '../../../domain/glossaryModel';
 
 function FormulaBlock({ item, clr, compact = false }) {
@@ -76,7 +76,8 @@ export function GlossaryTermDetailCard({
   bookmarked = false,
   onToggleBookmark,
   onExportPdf,
-  showStreakBadge = true
+  showStreakBadge = true,
+  watermarkText = ''
 }) {
   if (!item) return null;
 
@@ -155,13 +156,16 @@ export function GlossaryTermDetailCard({
 
         {/* Interactive Corporate Performance Chart */}
         {isPerfCard && (
-          <CorporatePerformanceChart
-            chartData={norm.chartData}
-            term={chartTitle}
-            description=""
-            yAxisFormat={norm.yAxisFormat}
-            formula={norm.formula}
-          />
+          <div className="relative overflow-hidden rounded-2xl">
+            <CorporatePerformanceChart
+              chartData={norm.chartData}
+              term={chartTitle}
+              description=""
+              yAxisFormat={norm.yAxisFormat}
+              formula={norm.formula}
+            />
+            <StaffWatermarkOverlay text={watermarkText} />
+          </div>
         )}
 
         {/* Reading Streak Indicator */}
@@ -183,13 +187,16 @@ export function GlossaryTermDetailCard({
             <p className="text-[13.5px] text-slate-700 dark:text-slate-300 mb-3 leading-relaxed whitespace-pre-wrap font-normal">
               {norm.desc}
             </p>
-            <CorporatePerformanceChart
-              chartData={norm.chartData}
-              term={chartTitle}
-              description=""
-              yAxisFormat={norm.yAxisFormat}
-              formula={norm.formula}
-            />
+            <div className="relative overflow-hidden rounded-2xl">
+              <CorporatePerformanceChart
+                chartData={norm.chartData}
+                term={chartTitle}
+                description=""
+                yAxisFormat={norm.yAxisFormat}
+                formula={norm.formula}
+              />
+              <StaffWatermarkOverlay text={watermarkText} />
+            </div>
           </div>
         ) : (
           <p className="text-[13.5px] text-slate-700 dark:text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap font-normal">

@@ -13,6 +13,7 @@ import {
   MobileBottomNav,
   InstallAppModal
 } from './components/layout';
+import { MonthlyWinnersModal } from './components/modals';
 import { useBookmarks } from './hooks/useBookmarks';
 import { useVisitorTracking } from './hooks/useVisitorTracking';
 import { usePullToRefresh } from './hooks/usePullToRefresh';
@@ -336,6 +337,8 @@ function App() {
         onDismiss={dismissInstallPrompt}
         onInstall={installApp}
       />
+
+      <MonthlyWinnersModal user={user} streak={streak} />
     </div>
   );
 }

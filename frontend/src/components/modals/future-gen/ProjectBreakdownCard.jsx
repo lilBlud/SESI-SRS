@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { EASE_OUT_EXPO } from '../../../utils/motionConfig';
 
@@ -39,16 +39,13 @@ export function ProjectBreakdownCard({
   isAdmin = false,
   onSaveProject,
 }) {
-  const [isEditing, setIsEditing] = useState(false);
+  const [editingProjectId, setEditingProjectId] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [draft, setDraft] = useState(() => (selectedProject ? projectToDraft(selectedProject) : null));
-
-  useEffect(() => {
-    setIsEditing(false);
-    setDraft(selectedProject ? projectToDraft(selectedProject) : null);
-  }, [selectedProject?.id]);
+  const [draft, setDraft] = useState(null);
 
   if (!selectedProject) return null;
+
+  const isEditing = editingProjectId === selectedProject.id && draft?.id === selectedProject.id;
 
   const watchTone = selectedProject.watchItem?.tone || 'amber';
   const watchClass = WATCH_TONE_CLASSES[watchTone] || WATCH_TONE_CLASSES.amber;
@@ -82,7 +79,7 @@ export function ProjectBreakdownCard({
             }
           : null,
       });
-      setIsEditing(false);
+      setEditingProjectId(null);
     } finally {
       setSaving(false);
     }
@@ -113,7 +110,7 @@ export function ProjectBreakdownCard({
               type="button"
               onClick={() => {
                 setDraft(projectToDraft(selectedProject));
-                setIsEditing(true);
+                setEditingProjectId(selectedProject.id);
               }}
               className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 text-xs font-bold transition active:scale-95"
             >
@@ -214,7 +211,7 @@ export function ProjectBreakdownCard({
           <div className="flex items-center justify-end gap-2 pt-1">
             <button
               type="button"
-              onClick={() => setIsEditing(false)}
+              onClick={() => setEditingProjectId(null)}
               className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200"
             >
               Cancel

@@ -19,6 +19,8 @@ import {
   MODAL_SHEET,
   SPRING_PILL
 } from '../../utils/motionConfig';
+import { StaffWatermarkOverlay } from '../ui';
+import { formatStaffWatermark } from '../../utils/imageUtils';
 import {
   SabahInteractiveMap,
   ProjectBreakdownCard,
@@ -210,6 +212,7 @@ export function FutureGenMapModal({ isOpen, onClose, isDark = false, user = null
                       projects={projects}
                       isDark={isDark}
                     />
+                    <StaffWatermarkOverlay text={formatStaffWatermark(user)} />
                   </div>
 
                   {/* ── Mobile Slide-Up Bottom Sheet (shown ONLY when a pin is clicked) ── */}

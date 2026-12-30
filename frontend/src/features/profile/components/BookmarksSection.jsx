@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, m } from 'motion/react';
 import { getColor, getCatMeta } from '../../../utils/constants';
-import { PostImageSlider, saveImage } from '../../../components/ui';
+import { PostImageSlider, StaffWatermarkOverlay, saveImage } from '../../../components/ui';
 import { ImageViewerModal } from '../../../components/modals';
 import { exportBookmarksToPdf, exportSingleTermToPdf } from '../../../utils/pdfExport';
 import { unpackPosterImages } from '../../../domain/glossaryModel';
@@ -306,8 +306,9 @@ export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab,
                       </p>
                     )}
                     {allImages.length > 0 && (
-                      <div className="space-y-2">
+                      <div className="space-y-2 relative overflow-hidden rounded-xl">
                         <PostImageSlider images={allImages} title={activeBookmark.title} onImageClick={(idx) => setImgViewerIdx(idx)} />
+                        <StaffWatermarkOverlay text={watermarkText} />
                       </div>
                     )}
                     <div className="mt-4 flex items-center justify-between">
@@ -346,6 +347,7 @@ export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab,
                       <GlossaryTermDetailCard
                         item={activeBookmark}
                         variant="compact"
+                        watermarkText={watermarkText}
                         onExportPdf={(item, meta) => exportSingleTermToPdf(item, meta, { watermarkText })}
                       />
                     </div>

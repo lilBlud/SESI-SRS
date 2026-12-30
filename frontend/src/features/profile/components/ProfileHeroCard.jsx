@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { SiGamanRobotAvatar } from '../../../components/ui/SiGamanRobotAvatar';
+import { getDeterministicAvatar } from '../../../utils/avatarPresets';
 
 export function ProfileHeroCard({
   user,
@@ -17,7 +18,8 @@ export function ProfileHeroCard({
   const unitSection = (user?.unitSection || '').trim();
   const staffId = user?.staffId || 'DEMO-001';
   const isAdmin = user?.role === 'Admin';
-  const showPhoto = Boolean(user?.profilePicture) && failedPhotoSrc !== user?.profilePicture;
+  const customPhoto = user?.profilePicture && failedPhotoSrc !== user?.profilePicture ? user.profilePicture : null;
+  const avatarSrc = customPhoto || getDeterministicAvatar(user?.staffId || user?.email || username);
 
   return (
     <div className="bg-white/95 dark:bg-slate-800/90 surface-depth-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 sm:p-6 shadow-xs">
@@ -26,16 +28,14 @@ export function ProfileHeroCard({
         <div className="flex items-center gap-4 sm:gap-5 min-w-0">
           <div className="relative shrink-0">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-brand-oklch text-white shadow-xs flex items-center justify-center text-2xl sm:text-3xl font-black overflow-hidden relative select-none">
-              {showPhoto ? (
-                <img
-                  src={user.profilePicture}
-                  alt={username}
-                  className="w-full h-full object-cover"
-                  onError={() => setFailedPhotoSrc(user.profilePicture)}
-                />
-              ) : (
-                <span>{displayName.charAt(0).toUpperCase()}</span>
-              )}
+              <img
+                src={avatarSrc}
+                alt={displayName}
+                className="w-full h-full object-cover"
+                onError={() => {
+                  if (customPhoto) setFailedPhotoSrc(customPhoto);
+                }}
+              />
 
               {uploadingPhoto && (
                 <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-10">

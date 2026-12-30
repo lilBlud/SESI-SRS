@@ -1,12 +1,21 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, m } from 'motion/react';
 import { LeaderboardAvatar } from '../ui';
-import { extractUserTargets } from '../../utils/supabaseClient';
-import { currentMonthLabel } from '../../utils/constants';
+import { extractUserTargets, getLeaderboardDirect } from '../../utils/supabaseClient';
+import { currentMonth, currentMonthLabel, formatMonthName } from '../../utils/constants';
 import { MODAL_BACKDROP, MODAL_SHEET } from '../../utils/motionConfig';
 
 const DEFAULT_MEDALS = ['🥇', '🥈', '🥉'];
+const SEEDED_MONTHS = ['2027-01', '2026-12', '2026-11', '2026-10'];
+
+function buildMonthOptions() {
+  const keys = new Set([currentMonth, ...SEEDED_MONTHS]);
+  return Array.from(keys)
+    .filter(Boolean)
+    .sort((a, b) => b.localeCompare(a))
+    .map(key => ({ key, label: formatMonthName(key) || key }));
+}
 
 export function FullLeaderboardModal({
   isOpen,
@@ -15,11 +24,24 @@ export function FullLeaderboardModal({
   user,
   streak = 0,
   isDark = false,
-  onEditNameClick
+  onTakeQuiz
 }) {
   const userTargets = extractUserTargets(user);
   const currentDisplayName = user?.preferredName || user?.fullName || user?.username || user?.email || "User";
   const realFullName = user?.fullName || user?.username || user?.email || "User";
+
+  const monthOptions = useMemo(() => buildMonthOptions(), []);
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
+  const [monthData, setMonthData] = useState(null); // { key, rows }
+  const [loadingMonth, setLoadingMonth] = useState(false);
+
+  const isDefaultMonth = selectedMonth === currentMonth;
+  const activeLeaderboard = isDefaultMonth
+    ? leaderboard
+    : (monthData?.key === selectedMonth ? monthData.rows : []);
+  const activeMonthLabel = isDefaultMonth
+    ? currentMonthLabel
+    : (formatMonthName(selectedMonth) || selectedMonth);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -29,6 +51,30 @@ export function FullLeaderboardModal({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
+
+  const handleMonthChange = (nextMonth) => {
+    setSelectedMonth(nextMonth);
+    if (nextMonth === currentMonth) {
+      setLoadingMonth(false);
+      return;
+    }
+    setLoadingMonth(true);
+    getLeaderboardDirect(nextMonth)
+      .then(rows => {
+        setMonthData({ key: nextMonth, rows: Array.isArray(rows) ? rows : [] });
+      })
+      .catch(() => {
+        setMonthData({ key: nextMonth, rows: [] });
+      })
+      .finally(() => {
+        setLoadingMonth(false);
+      });
+  };
+
+  const handleTakeQuiz = () => {
+    if (onClose) onClose();
+    if (onTakeQuiz) onTakeQuiz();
+  };
 
   return createPortal(
     <AnimatePresence>
@@ -80,17 +126,35 @@ export function FullLeaderboardModal({
           </button>
           <div className="flex-1 text-center pr-8">
             <h2 className="text-[17px] font-black text-white leading-tight">Full Leaderboard</h2>
-            <p className="text-[11px] text-white/80 font-medium">{currentMonthLabel}</p>
+            <p className="text-[11px] text-white/80 font-medium">{activeMonthLabel}</p>
           </div>
         </div>
 
         {/* Scrollable Leaderboard List */}
         <div className="flex-1 overflow-y-auto px-4 pt-4 pb-[max(env(safe-area-inset-bottom),24px)] space-y-3 custom-scrollbar">
-          {/* Preferred Name Banner */}
+          {/* Month Switcher */}
+          <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md rounded-2xl p-2.5 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2 shadow-sm">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 pl-1 shrink-0">
+              Month
+            </span>
+            <select
+              value={selectedMonth}
+              onChange={(e) => handleMonthChange(e.target.value)}
+              aria-label="Select leaderboard month"
+              className="flex-1 max-w-[220px] h-9 px-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+            >
+              {monthOptions.map(opt => (
+                <option key={opt.key} value={opt.key}>{opt.label}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Leaderboard Profile Banner */}
           <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md rounded-2xl p-3 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between shadow-sm">
             <div className="flex items-center gap-2.5 min-w-0 pr-2">
               <LeaderboardAvatar
                 entry={{ 
+                  staffId: user?.staffId || user?.id,
                   username: realFullName, 
                   displayName: currentDisplayName, 
                   profilePicture: user?.profilePicture 
@@ -113,17 +177,35 @@ export function FullLeaderboardModal({
                 )}
               </div>
             </div>
-            {onEditNameClick && (
-              <button
-                onClick={onEditNameClick}
-                className="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-[11px] rounded-xl shadow-sm transition-[transform,filter] active:scale-95 flex items-center gap-1 shrink-0"
-              >
-                <span>✏️</span> Edit Name
-              </button>
-            )}
           </div>
 
-          {leaderboard.map((entry, idx) => {
+          {loadingMonth ? (
+            <div className="py-12 text-center space-y-2">
+              <div className="w-7 h-7 border-3 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Loading {activeMonthLabel} rankings...
+              </p>
+            </div>
+          ) : activeLeaderboard.length === 0 ? (
+            <div className="bg-white/95 dark:bg-slate-800/90 rounded-3xl p-8 border border-dashed border-amber-300 dark:border-amber-700/60 text-center space-y-3 shadow-sm">
+              <div className="text-4xl">🏆</div>
+              <h3 className="text-base font-black tracking-tight text-slate-900 dark:text-white uppercase">
+                BE THE FIRST ONE TO ANSWER
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+                No scores recorded yet for {activeMonthLabel}. Complete the monthly quiz to claim the #1 spot!
+              </p>
+              {onTakeQuiz && (
+                <button
+                  type="button"
+                  onClick={handleTakeQuiz}
+                  className="mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black shadow-md shadow-emerald-600/20 transition-all active:scale-95"
+                >
+                  Take Monthly Quiz
+                </button>
+              )}
+            </div>
+          ) : activeLeaderboard.map((entry, idx) => {
             const isMe = user && userTargets.length > 0 && (
               (entry.staffId && user?.id && String(entry.staffId) === String(user.id)) ||
               (entry.username && userTargets.includes(entry.username.trim().toLowerCase())) ||
@@ -132,7 +214,7 @@ export function FullLeaderboardModal({
             );
             const displayName = entry.displayName || entry.username;
             return (
-              <div key={idx} className={`px-4 py-3 rounded-2xl flex items-center gap-3 transition-colors shadow-sm ${
+              <div key={entry.staffId || entry.username || idx} className={`px-4 py-3 rounded-2xl flex items-center gap-3 transition-colors shadow-sm ${
                 idx === 0 ? 'bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/30 border border-amber-200/50 dark:border-amber-800/50' :
                 idx === 1 ? 'bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50' :
                 idx === 2 ? 'bg-orange-50/50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800/30' :
@@ -159,14 +241,6 @@ export function FullLeaderboardModal({
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <p className="font-bold text-[14px] truncate text-slate-900 dark:text-white">{displayName}</p>
                     {isMe && <span className="text-[9px] bg-emerald-500 text-white px-1.5 py-0.5 rounded-full font-bold">You</span>}
-                    {isMe && onEditNameClick && (
-                      <button
-                        onClick={onEditNameClick}
-                        className="text-[10px] text-emerald-600 dark:text-emerald-400 hover:underline font-bold flex items-center gap-0.5 ml-1"
-                      >
-                        ✏️ Edit
-                      </button>
-                    )}
                   </div>
                   {displayName !== entry.username && (
                     <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
@@ -177,7 +251,7 @@ export function FullLeaderboardModal({
                     <span>{entry.division}</span>
                   </div>
                 </div>
-                <div className="font-black text-emerald-600 dark:text-emerald-400 text-[15px] whitespace-nowrap shrink-0">
+                <div className="font-black text-emerald-600 dark:text-emerald-400 text-[15px] whitespace-nowrap shrink-0 tabular-nums">
                   {entry.score} <span className="text-[10px] text-slate-400 font-semibold">pts</span>
                 </div>
               </div>
