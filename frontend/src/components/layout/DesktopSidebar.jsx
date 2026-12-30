@@ -201,12 +201,11 @@ export default function DesktopSidebar({
           </button>
         </div>
 
-        {/* Subtle Inquiries & Support Footnote */}
+        {/* Subtle Copyright Footnote */}
         <div
-          className="pt-1 text-center text-[10px] font-medium text-slate-400 dark:text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-default"
-          title="For inquiries or support, contact Strategy & Sustainability (SRS) — Sabah Electricity Sdn. Bhd."
+          className="pt-1 text-center text-[10px] font-medium text-slate-400 dark:text-slate-500 cursor-default"
         >
-          Inquiries &amp; Support: SRS
+          © Sabah Electricity 2026
         </div>
       </div>
     </aside>

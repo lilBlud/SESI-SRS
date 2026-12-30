@@ -119,9 +119,8 @@ export function SiGamanSupportWidget() {
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                 For any inquiries, feedback, or technical support regarding{' '}
-                <span className="font-bold text-slate-900 dark:text-white">SESI INSIGHT</span>, please contact the{' '}
-                <span className="font-bold text-emerald-700 dark:text-emerald-400">Strategy &amp; Sustainability (SRS)</span>{' '}
-                team — Sabah Electricity Sdn. Bhd.
+                <span className="font-bold text-slate-900 dark:text-white">SESI INSIGHT</span>, please contact{' '}
+                <span className="font-bold text-emerald-700 dark:text-emerald-400">Strategy &amp; Sustainability (SRS)</span>.
               </p>
 
               {/* Seamless curved comic speech tail (masks the 2px bottom border cleanly) */}
