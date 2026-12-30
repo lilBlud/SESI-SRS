@@ -101,6 +101,7 @@ export function QuizIdleView({
                 key={quiz.month}
                 quiz={quiz}
                 isCurrent={quiz.month === currentMonth}
+                currentMonth={currentMonth}
                 onStart={onStartQuiz}
               />
             ))}

@@ -65,14 +65,14 @@ export function SiGamanSupportWidget() {
       {open && (
         <div
           role="dialog"
-          aria-label="Si Gaman Support"
-          className="w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-800/70 shadow-2xl p-4 text-left animate-slideUp relative"
+          aria-label="Need assistance and support"
+          className="w-72 max-w-[calc(100vw-2rem)] rounded-3xl bg-white dark:bg-slate-900 border-2 border-emerald-500/80 dark:border-emerald-400/70 shadow-[0_10px_28px_rgba(15,23,42,0.16)] p-4 text-left animate-slideUp relative mb-1.5"
         >
           <div className="flex items-start justify-between gap-2 mb-1.5">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
               <h4 className="text-xs font-black text-emerald-700 dark:text-emerald-300 tracking-tight">
-                Si Gaman • Need Assistance?
+                Need Assistance?
               </h4>
             </div>
             <button
@@ -90,6 +90,11 @@ export function SiGamanSupportWidget() {
             <span className="font-bold text-emerald-700 dark:text-emerald-400">Strategy &amp; Sustainability (SRS)</span>{' '}
             team — Sabah Electricity Sdn. Bhd.
           </p>
+          {/* Comic speech-bubble pointer tail */}
+          <span
+            aria-hidden="true"
+            className="w-4 h-4 rotate-45 rounded-br-[2px] border-r-2 border-b-2 border-emerald-500/80 dark:border-emerald-400/70 bg-white dark:bg-slate-900 absolute -bottom-[9px] right-4"
+          />
         </div>
       )}
 
@@ -97,10 +102,11 @@ export function SiGamanSupportWidget() {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label="Ask Si Gaman for inquiries and support"
+        aria-label="Need assistance & support"
+        title="Need assistance & support"
         className="group transition-transform duration-150 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-2xl"
       >
-        <SiGamanRobotAvatar size="sm" showLabel={true} />
+        <SiGamanRobotAvatar size="sm" showLabel={false} />
       </button>
     </div>
   );
