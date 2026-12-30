@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, m } from 'motion/react';
+import { EASE_OUT_EXPO } from '../../utils/motionConfig';
 
 /**
  * Si Gaman — Friendly Sabah Electricity robot companion badge.
@@ -7,9 +9,9 @@ import React, { useState, useEffect } from 'react';
 export function SiGamanRobotAvatar({ size = 'md', showLabel = true }) {
   const dim = size === 'sm' ? 'w-12 h-12' : 'w-16 h-16 sm:w-18 sm:h-18';
   return (
-    <div className="flex flex-col items-center shrink-0 select-none" title="Si Gaman — Your SESI INSIGHT companion">
+    <div className="flex flex-col items-center shrink-0 select-none" title="Need assistance & support">
       <div className={`${dim} rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-emerald-950/60 dark:to-teal-900/40 border border-emerald-200/80 dark:border-emerald-700/60 flex items-center justify-center shadow-xs p-1`}>
-        <svg viewBox="0 0 64 64" className="w-full h-full" role="img" aria-label="Si Gaman robot avatar">
+        <svg viewBox="0 0 64 64" className="w-full h-full" role="img" aria-label="Support robot icon">
           {/* Lightning Antenna */}
           <line x1="32" y1="14" x2="32" y2="20" stroke="#059669" strokeWidth="3" strokeLinecap="round" />
           <path d="M33.5 3 L27 11 H32 L30.5 16 L37 8 H32 Z" fill="#F59E0B" stroke="#D97706" strokeWidth="0.8" strokeLinejoin="round" />
@@ -45,66 +47,117 @@ export function SiGamanRobotAvatar({ size = 'md', showLabel = true }) {
 }
 
 /**
- * Floating bottom-right Si Gaman inquiry & support widget (Profile page only).
- * Clicking toggles a speech-bubble card with SRS contact details.
+ * Floating bottom-right inquiry & support comic speech-bubble widget (Profile page only).
+ * Clicking toggles a curved comic speech bubble pointing directly to the robot icon.
  */
 export function SiGamanSupportWidget() {
   const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+  const triggerRef = useRef(null);
 
   useEffect(() => {
     if (!open) return undefined;
+
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
+
+    const onPointerDown = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
   }, [open]);
 
+  const handleClose = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
   return (
-    <div className="fixed bottom-24 lg:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-2">
-      {open && (
-        <div
-          role="dialog"
-          aria-label="Need assistance and support"
-          className="w-72 max-w-[calc(100vw-2rem)] rounded-3xl bg-white dark:bg-slate-900 border-2 border-emerald-500/80 dark:border-emerald-400/70 shadow-[0_10px_28px_rgba(15,23,42,0.16)] p-4 text-left animate-slideUp relative mb-1.5"
-        >
-          <div className="flex items-start justify-between gap-2 mb-1.5">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-              <h4 className="text-xs font-black text-emerald-700 dark:text-emerald-300 tracking-tight">
-                Need Assistance?
-              </h4>
+    <div
+      ref={containerRef}
+      className="fixed bottom-24 lg:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-2"
+    >
+      <AnimatePresence>
+        {open && (
+          <m.div
+            key="support-speech-bubble"
+            role="dialog"
+            aria-label="Need assistance and support"
+            initial={{ opacity: 0, scale: 0.9, y: 6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.92, y: 4 }}
+            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+            className="origin-bottom-right drop-shadow-[0_12px_24px_rgba(15,23,42,0.14)] dark:drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)] mb-2.5"
+          >
+            <div className="w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-white dark:bg-slate-900 border-2 border-emerald-600 dark:border-emerald-400 px-4 py-3.5 text-left relative">
+              <div className="flex items-start justify-between gap-2 mb-1.5">
+                <h4 className="text-[13px] font-black text-emerald-700 dark:text-emerald-300 tracking-tight leading-snug pt-0.5">
+                  Need Assistance?
+                </h4>
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  aria-label="Close support message"
+                  className="w-7 h-7 -mt-1 -mr-1.5 rounded-full text-slate-500 hover:text-slate-800 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:focus-visible:outline-emerald-400 shrink-0"
+                >
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                For any inquiries, feedback, or technical support regarding{' '}
+                <span className="font-bold text-slate-900 dark:text-white">SESI INSIGHT</span>, please contact the{' '}
+                <span className="font-bold text-emerald-700 dark:text-emerald-400">Strategy &amp; Sustainability (SRS)</span>{' '}
+                team — Sabah Electricity Sdn. Bhd.
+              </p>
+
+              {/* Seamless curved comic speech tail (masks the 2px bottom border cleanly) */}
+              <svg
+                width="28"
+                height="16"
+                viewBox="0 0 28 16"
+                className="absolute -bottom-[14px] right-6 pointer-events-none overflow-visible"
+                aria-hidden="true"
+              >
+                <path
+                  d="M 1.5 0 L 21.5 0 L 21.5 2.5 C 20.5 7.5 22 11.5 25.5 14.5 C 16 14 8.5 9 2 2.5 L 1.5 0 Z"
+                  className="fill-white dark:fill-slate-900"
+                />
+                <path
+                  d="M 2 2 C 8.5 9 16 14 25.5 14.5 C 21.5 11.5 20 7.5 20.5 2"
+                  fill="none"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="stroke-emerald-600 dark:stroke-emerald-400"
+                />
+              </svg>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close support message"
-              className="w-6 h-6 -mt-1 -mr-1 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center text-xs font-bold transition active:scale-90 shrink-0"
-            >
-              ✕
-            </button>
-          </div>
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            For any inquiries, feedback, or technical support regarding{' '}
-            <span className="font-bold text-slate-900 dark:text-white">SESI INSIGHT</span>, please contact the{' '}
-            <span className="font-bold text-emerald-700 dark:text-emerald-400">Strategy &amp; Sustainability (SRS)</span>{' '}
-            team — Sabah Electricity Sdn. Bhd.
-          </p>
-          {/* Comic speech-bubble pointer tail */}
-          <span
-            aria-hidden="true"
-            className="w-4 h-4 rotate-45 rounded-br-[2px] border-r-2 border-b-2 border-emerald-500/80 dark:border-emerald-400/70 bg-white dark:bg-slate-900 absolute -bottom-[9px] right-4"
-          />
-        </div>
-      )}
+          </m.div>
+        )}
+      </AnimatePresence>
 
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label="Need assistance & support"
         title="Need assistance & support"
-        className="group transition-transform duration-150 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-2xl"
+        className="group transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:focus-visible:outline-emerald-400 rounded-2xl"
       >
         <SiGamanRobotAvatar size="sm" showLabel={false} />
       </button>

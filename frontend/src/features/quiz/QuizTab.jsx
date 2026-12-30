@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { currentMonth } from '../../utils/constants';
+import { currentMonth, formatMonthName } from '../../utils/constants';
 import {
   getQuizQuestionsDirect,
   getAvailableQuizzesWithStatusDirect,
@@ -78,8 +78,13 @@ export function QuizTab({ user, streak, onStreakUpdate }) {
 
   // Start selected monthly quiz
   const handleStartQuiz = async (quizItem) => {
-    setState('loading');
     const targetMonth = quizItem?.month || currentMonth;
+    if (targetMonth > currentMonth) {
+      showToast(`This quiz opens in ${formatMonthName(targetMonth) || targetMonth}.`, 'alert-info');
+      return;
+    }
+
+    setState('loading');
     setSelectedMonth(targetMonth);
 
     try {

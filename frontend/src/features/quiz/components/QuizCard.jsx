@@ -29,7 +29,15 @@ export function QuizCard({ quiz, isCurrent, currentMonth = '', onStart }) {
         )}
 
         {/* Status Badge */}
-        {quiz.hasAttempted ? (
+        {isUpcoming ? (
+          <div className="flex items-center gap-1 px-2 py-0.5 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/80 rounded-full text-[10.5px] font-bold whitespace-nowrap shrink-0">
+            <svg className="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Locked</span>
+          </div>
+        ) : quiz.hasAttempted ? (
           <div className="flex items-center gap-1 px-2 py-0.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/80 rounded-full text-[10.5px] font-bold shadow-xs whitespace-nowrap min-w-0">
             <svg className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -60,7 +68,9 @@ export function QuizCard({ quiz, isCurrent, currentMonth = '', onStart }) {
 
       {/* Description note */}
       <p className="flex-1 text-[12px] text-slate-600 dark:text-slate-300 leading-relaxed mb-3.5">
-        {quiz.hasAttempted
+        {isUpcoming
+          ? `Opens in ${formatMonthName(quiz.month)}. Stay tuned for the upcoming monthly challenge.`
+          : quiz.hasAttempted
           ? "Official monthly score recorded. You can retake anytime in Practice Mode."
           : hasQuestions
           ? "Earn points toward the monthly Leaderboard and boost your standing."
@@ -69,7 +79,20 @@ export function QuizCard({ quiz, isCurrent, currentMonth = '', onStart }) {
 
       {/* Action Button */}
       <div className="mt-auto">
-      {hasQuestions ? (
+      {isUpcoming ? (
+        <button
+          type="button"
+          disabled
+          aria-disabled="true"
+          className="w-full py-2.5 px-4 bg-slate-100 dark:bg-slate-800/70 text-slate-400 dark:text-slate-500 border border-slate-200/70 dark:border-slate-700/60 rounded-xl text-[12.5px] font-semibold cursor-not-allowed flex items-center justify-center gap-1.5"
+        >
+          <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span>Opens {formatMonthName(quiz.month)}</span>
+        </button>
+      ) : hasQuestions ? (
         quiz.hasAttempted ? (
           <button
             type="button"
