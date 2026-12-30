@@ -288,7 +288,6 @@ export function GlossaryTab({
                               bookmarked={bookmarked}
                               onToggleBookmark={toggleBookmark}
                               onExportPdf={handleExportPdf}
-                              watermarkText={watermarkText}
                             />
                           </td>
                         </tr>
@@ -453,7 +452,6 @@ export function GlossaryTab({
               bookmarked={isBookmarked(activeDetailItem.id || activeDetailItem.term, 'glossary')}
               onToggleBookmark={toggleBookmark}
               onExportPdf={handleExportPdf}
-              watermarkText={watermarkText}
             />
           ) : (
             <div className="bg-white/90 dark:bg-slate-900/90 rounded-3xl p-12 text-center text-slate-400">
@@ -528,7 +526,6 @@ export function GlossaryTab({
                             bookmarked={isBookmarked(key, 'glossary')}
                             onToggleBookmark={toggleBookmark}
                             onExportPdf={handleExportPdf}
-                            watermarkText={watermarkText}
                           />
                         </div>
                       </m.div>
@@ -575,7 +572,6 @@ export function GlossaryTab({
                           onToggleBookmark={toggleBookmark}
                           onExportPdf={handleExportPdf}
                           showStreakBadge={false}
-                          watermarkText={watermarkText}
                         />
                       </td>
                     </tr>

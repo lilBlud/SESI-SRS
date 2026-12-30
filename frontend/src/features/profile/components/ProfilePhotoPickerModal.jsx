@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { InstagramPhotoCropper } from '../../../components/ui';
-import { AVATAR_PRESETS, getDeterministicAvatar } from '../../../utils/avatarPresets';
+import { AVATAR_PRESETS } from '../../../utils/avatarPresets';
 
 export function ProfilePhotoPickerModal({
   isOpen,
@@ -16,7 +16,7 @@ export function ProfilePhotoPickerModal({
   const galleryInputRef = useRef(null);
   const cameraInputRef = useRef(null);
 
-  const previewAvatar = user?.profilePicture || getDeterministicAvatar(user?.staffId || user?.email || username);
+  const displayName = (user?.preferredName || '').trim() || username;
 
   const handleSelectPresetAvatar = async (dataUri) => {
     await onSavePhoto(dataUri);
@@ -76,7 +76,13 @@ export function ProfilePhotoPickerModal({
 
             {/* Current avatar preview */}
             <div className="w-20 h-20 rounded-full mx-auto mb-3 overflow-hidden border-2 border-emerald-500 shadow-lg shadow-emerald-500/20 p-0.5 bg-white dark:bg-slate-800">
-              <img src={previewAvatar} alt="Current profile avatar" className="w-full h-full object-cover rounded-full" />
+              {user?.profilePicture ? (
+                <img src={user.profilePicture} alt="Current profile avatar" className="w-full h-full object-cover rounded-full" />
+              ) : (
+                <div className="w-full h-full bg-gradient-brand-oklch text-white flex items-center justify-center text-3xl font-black rounded-full">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
+              )}
             </div>
 
             <h3 className="text-[18px] font-black text-slate-900 dark:text-white">Change Profile Avatar</h3>

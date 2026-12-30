@@ -5,6 +5,7 @@ import {
   shouldShowMonthlyWinnersPopup,
   markMonthlyWinnersSeen,
 } from '../utils/monthlyWinners';
+import { buildPdfWatermarkHtml } from '../utils/pdfExport';
 
 function createMemoryStorage() {
   const map = new Map();
@@ -89,5 +90,21 @@ describe('monthlyWinners', () => {
     });
     expect(preview.show).toBe(true);
     expect(preview.isPreview).toBe(true);
+  });
+});
+
+describe('buildPdfWatermarkHtml', () => {
+  it('renders a repeating diagonal SVG watermark overlay with escaped text', () => {
+    const html = buildPdfWatermarkHtml('90004128 <Admin> • SE Internal');
+    expect(html).toContain('pdf-watermark-layer');
+    expect(html).toContain('<svg');
+    expect(html).toContain('patternTransform="rotate(-26)"');
+    expect(html).toContain('90004128 &lt;Admin&gt; • SE Internal');
+    expect(html).not.toContain('<Admin>');
+  });
+
+  it('returns empty string when watermark text is blank', () => {
+    expect(buildPdfWatermarkHtml('')).toBe('');
+    expect(buildPdfWatermarkHtml('   ')).toBe('');
   });
 });

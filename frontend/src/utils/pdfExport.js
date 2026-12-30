@@ -119,9 +119,49 @@ export function buildChartSvgHtml(rawChartData, term = '', yAxisFormat = '') {
   `;
 }
 
-function buildWatermarkStyle(watermarkText) {
-  if (!watermarkText) return '';
+export function buildPdfWatermarkHtml(watermarkText) {
+  const label = String(watermarkText || '').trim();
+  if (!label) return '';
+
+  const approxWidth = Math.max(240, label.length * 8.5 + 80);
   return `
+    <div class="pdf-watermark-layer" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style="display:block;width:100%;height:100%;">
+        <defs>
+          <pattern id="sesi-pdf-wm-pattern" width="${approxWidth}" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(-26)">
+            <text
+              x="${approxWidth / 2}"
+              y="75"
+              fill="#0f172a"
+              font-size="13"
+              font-weight="700"
+              font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              letter-spacing="0.06em"
+            >${escapeHtml(label)}</text>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#sesi-pdf-wm-pattern)" />
+      </svg>
+    </div>
+  `;
+}
+
+function buildWatermarkStyle(watermarkText) {
+  if (!String(watermarkText || '').trim()) return '';
+  return `
+    .pdf-watermark-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.09;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
     .pdf-watermark {
       margin-top: 12px;
       font-size: 10px;
@@ -183,6 +223,7 @@ export function exportBookmarksToPdf(bookmarks = [], options = {}) {
       </style>
     </head>
     <body>
+      ${buildPdfWatermarkHtml(watermarkText)}
       <div class="no-print">
         <button id="sesi-pdf-back-btn" class="back-btn" type="button">← Back to App</button>
       </div>
@@ -298,6 +339,7 @@ export function exportSingleTermToPdf(activeBookmark, catMeta, options = {}) {
   </style>
 </head>
 <body>
+  ${buildPdfWatermarkHtml(watermarkText)}
   <div class="no-print" style="margin-bottom: 20px; display: flex; justify-content: flex-start;">
     <button id="sesi-pdf-back-btn" type="button" style="background: #0f172a; color: white; padding: 12px 20px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
       ← Back to App

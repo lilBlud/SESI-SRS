@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { SiGamanRobotAvatar } from '../../../components/ui/SiGamanRobotAvatar';
-import { getDeterministicAvatar } from '../../../utils/avatarPresets';
 
 export function ProfileHeroCard({
   user,
@@ -19,7 +17,6 @@ export function ProfileHeroCard({
   const staffId = user?.staffId || 'DEMO-001';
   const isAdmin = user?.role === 'Admin';
   const customPhoto = user?.profilePicture && failedPhotoSrc !== user?.profilePicture ? user.profilePicture : null;
-  const avatarSrc = customPhoto || getDeterministicAvatar(user?.staffId || user?.email || username);
 
   return (
     <div className="bg-white/95 dark:bg-slate-800/90 surface-depth-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 sm:p-6 shadow-xs">
@@ -28,14 +25,16 @@ export function ProfileHeroCard({
         <div className="flex items-center gap-4 sm:gap-5 min-w-0">
           <div className="relative shrink-0">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-brand-oklch text-white shadow-xs flex items-center justify-center text-2xl sm:text-3xl font-black overflow-hidden relative select-none">
-              <img
-                src={avatarSrc}
-                alt={displayName}
-                className="w-full h-full object-cover"
-                onError={() => {
-                  if (customPhoto) setFailedPhotoSrc(customPhoto);
-                }}
-              />
+              {customPhoto ? (
+                <img
+                  src={customPhoto}
+                  alt={displayName}
+                  className="w-full h-full object-cover"
+                  onError={() => setFailedPhotoSrc(customPhoto)}
+                />
+              ) : (
+                <span>{displayName.charAt(0).toUpperCase()}</span>
+              )}
 
               {uploadingPhoto && (
                 <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-10">
@@ -100,10 +99,8 @@ export function ProfileHeroCard({
           </div>
         </div>
 
-        {/* Right: Si Gaman Robot Companion (Profile Only) & Quick Action Controls */}
-        <div className="flex items-center justify-between sm:justify-end gap-3 pt-3 sm:pt-0 border-t border-slate-100 dark:border-slate-700/60 sm:border-t-0 sm:shrink-0">
-          <SiGamanRobotAvatar size="sm" showLabel={true} />
-          <div className="flex items-center gap-2">
+        {/* Right: Quick Action Controls */}
+        <div className="flex items-center justify-end gap-2 pt-3 sm:pt-0 border-t border-slate-100 dark:border-slate-700/60 sm:border-t-0 sm:shrink-0">
           <button
             type="button"
             onClick={onOpenEditNameModal}
@@ -124,7 +121,6 @@ export function ProfileHeroCard({
             </svg>
             Change Photo
           </button>
-          </div>
         </div>
       </div>
     </div>

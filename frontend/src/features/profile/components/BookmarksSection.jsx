@@ -347,7 +347,6 @@ export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab,
                       <GlossaryTermDetailCard
                         item={activeBookmark}
                         variant="compact"
-                        watermarkText={watermarkText}
                         onExportPdf={(item, meta) => exportSingleTermToPdf(item, meta, { watermarkText })}
                       />
                     </div>

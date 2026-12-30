@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { extractUserTargets } from '../../utils/supabaseClient';
-import { getDeterministicAvatar } from '../../utils/avatarPresets';
 
 export function LeaderboardAvatar({
   entry,
@@ -24,8 +23,8 @@ export function LeaderboardAvatar({
   );
 
   const customPic = entry?.profilePicture || (isMe ? user?.profilePicture : null);
-  const fallbackAvatar = getDeterministicAvatar(entry?.staffId || entry?.username || entry?.displayName);
-  const pic = customPic && failedSrc !== customPic ? customPic : fallbackAvatar;
+  const showCustomPic = Boolean(customPic) && failedSrc !== customPic;
+  const initials = (entry?.displayName || entry?.username || '??').substring(0, 2).toUpperCase();
 
   const streakCount =
     typeof entry?.streak === 'number' && entry.streak > 0
@@ -38,14 +37,16 @@ export function LeaderboardAvatar({
         <div
           className={`${sizeClass} rounded-full flex items-center justify-center font-black ${textClass} shadow-lg border-2 border-white dark:border-slate-900 ${bgClass} ${shadowClass} overflow-hidden p-0.5`}
         >
-          <img
-            src={pic}
-            alt={entry?.displayName || entry?.username || 'Avatar'}
-            className="w-full h-full object-cover rounded-full"
-            onError={() => {
-              if (customPic && failedSrc !== customPic) setFailedSrc(customPic);
-            }}
-          />
+          {showCustomPic ? (
+            <img
+              src={customPic}
+              alt={entry?.displayName || entry?.username || 'Avatar'}
+              className="w-full h-full object-cover rounded-full"
+              onError={() => setFailedSrc(customPic)}
+            />
+          ) : (
+            <span>{initials}</span>
+          )}
         </div>
 
         {/* Small Streak Icon on Top-Right */}
@@ -70,14 +71,16 @@ export function LeaderboardAvatar({
       <div
         className={`${sizeClass} rounded-full flex items-center justify-center font-black ${textClass} shrink-0 border border-slate-200 dark:border-slate-700 overflow-hidden ${bgClass} shadow-xs p-0.5`}
       >
-        <img
-          src={pic}
-          alt={entry?.displayName || entry?.username || 'Avatar'}
-          className="w-full h-full object-cover rounded-full"
-          onError={() => {
-            if (customPic && failedSrc !== customPic) setFailedSrc(customPic);
-          }}
-        />
+        {showCustomPic ? (
+          <img
+            src={customPic}
+            alt={entry?.displayName || entry?.username || 'Avatar'}
+            className="w-full h-full object-cover rounded-full"
+            onError={() => setFailedSrc(customPic)}
+          />
+        ) : (
+          <span>{initials}</span>
+        )}
       </div>
 
       {/* Small Streak Icon on Top-Right */}

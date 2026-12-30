@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 /**
  * Si Gaman — Friendly Sabah Electricity robot companion badge.
- * Used exclusively on the My Profile card.
+ * Used exclusively on the My Profile page.
  */
 export function SiGamanRobotAvatar({ size = 'md', showLabel = true }) {
   const dim = size === 'sm' ? 'w-12 h-12' : 'w-16 h-16 sm:w-18 sm:h-18';
@@ -40,6 +40,68 @@ export function SiGamanRobotAvatar({ size = 'md', showLabel = true }) {
           Si Gaman
         </span>
       )}
+    </div>
+  );
+}
+
+/**
+ * Floating bottom-right Si Gaman inquiry & support widget (Profile page only).
+ * Clicking toggles a speech-bubble card with SRS contact details.
+ */
+export function SiGamanSupportWidget() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
+  return (
+    <div className="fixed bottom-24 lg:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-2">
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Si Gaman Support"
+          className="w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-800/70 shadow-2xl p-4 text-left animate-slideUp relative"
+        >
+          <div className="flex items-start justify-between gap-2 mb-1.5">
+            <div className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+              <h4 className="text-xs font-black text-emerald-700 dark:text-emerald-300 tracking-tight">
+                Si Gaman • Need Assistance?
+              </h4>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close support message"
+              className="w-6 h-6 -mt-1 -mr-1 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center text-xs font-bold transition active:scale-90 shrink-0"
+            >
+              ✕
+            </button>
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            For any inquiries, feedback, or technical support regarding{' '}
+            <span className="font-bold text-slate-900 dark:text-white">SESI INSIGHT</span>, please contact the{' '}
+            <span className="font-bold text-emerald-700 dark:text-emerald-400">Strategy &amp; Sustainability (SRS)</span>{' '}
+            team — Sabah Electricity Sdn. Bhd.
+          </p>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-label="Ask Si Gaman for inquiries and support"
+        className="group transition-transform duration-150 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-2xl"
+      >
+        <SiGamanRobotAvatar size="sm" showLabel={true} />
+      </button>
     </div>
   );
 }

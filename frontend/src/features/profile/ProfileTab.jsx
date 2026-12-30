@@ -11,6 +11,7 @@ import {
 import { syncUserProfile } from '../../services/userService';
 import { isDemoUser } from '../../utils/rbac';
 import { EditPreferredNameModal } from '../../components/modals';
+import { SiGamanSupportWidget } from '../../components/ui/SiGamanRobotAvatar';
 import {
   ProfileHeroCard,
   ProfileStatsBadges,
@@ -237,9 +238,12 @@ export function ProfileTab({ user, bookmarkActions, onUpdateUser, setActiveTab }
       />
 
       {/* Support Footer */}
-      <footer className="pt-2 pb-4 text-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
+      <footer className="pt-2 pb-20 lg:pb-12 text-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
         SESI INSIGHT • Strategy &amp; Sustainability (SRS) • Sabah Electricity Sdn. Bhd.
       </footer>
+
+      {/* Floating Si Gaman Inquiry & Support Widget (Profile Only) */}
+      <SiGamanSupportWidget />
     </div>
   );
 }
