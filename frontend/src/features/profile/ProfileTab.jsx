@@ -24,6 +24,7 @@ export function ProfileTab({ user, bookmarkActions, onUpdateUser, setActiveTab }
   const [recentQuizzes, setRecentQuizzes] = useState([]);
   const [currentRank, setCurrentRank] = useState(null);
   const [totalScore, setTotalScore] = useState(0);
+  const [allTimeScore, setAllTimeScore] = useState(0);
   const [loading, setLoading] = useState(() => Boolean(user));
   const [filterMonth, setFilterMonth] = useState(''); // empty = All time
   const [activeMonths, setActiveMonths] = useState([]);
@@ -138,11 +139,16 @@ export function ProfileTab({ user, bookmarkActions, onUpdateUser, setActiveTab }
     let cancelled = false;
     Promise.all([
       getUserRecentAnswersDirect(userIdentifiers, filterMonth).catch(() => []),
-      getUserScoreAndRankDirect(userIdentifiers, currentMonth).catch(() => ({ score: 0, rank: null }))
+      getUserScoreAndRankDirect(userIdentifiers, currentMonth).catch(() => ({ score: 0, rank: null })),
+      filterMonth ? getUserRecentAnswersDirect(userIdentifiers, '').catch(() => []) : Promise.resolve(null),
     ])
-      .then(([directAnswers, directStats]) => {
+      .then(([directAnswers, directStats, allAnswers]) => {
         if (cancelled) return;
-        setRecentQuizzes(directAnswers || []);
+        const answersList = directAnswers || [];
+        setRecentQuizzes(answersList);
+        const sourceForAllTime = Array.isArray(allAnswers) ? allAnswers : answersList;
+        const sumAllTime = sourceForAllTime.reduce((sum, a) => sum + Number(a.pointsAwarded ?? a.PointsAwarded ?? 0), 0);
+        setAllTimeScore(sumAllTime);
         if (directStats) {
           setCurrentRank(directStats.rank);
           setTotalScore(directStats.score);
@@ -188,6 +194,7 @@ export function ProfileTab({ user, bookmarkActions, onUpdateUser, setActiveTab }
       <ProfileStatsBadges
         loading={effectiveLoading}
         totalScore={totalScore}
+        allTimeScore={allTimeScore}
         currentRank={currentRank}
         answeredCount={recentQuizzes.length}
       />
@@ -206,6 +213,7 @@ export function ProfileTab({ user, bookmarkActions, onUpdateUser, setActiveTab }
         bookmarks={bookmarks}
         toggleBookmark={toggleBookmark}
         setActiveTab={setActiveTab}
+        user={user}
       />
 
       {/* Edit Preferred Name Modal */}
@@ -227,6 +235,11 @@ export function ProfileTab({ user, bookmarkActions, onUpdateUser, setActiveTab }
         onSavePhoto={handleSavePhoto}
         onRemovePhoto={handleRemovePhoto}
       />
+
+      {/* Support Footer */}
+      <footer className="pt-2 pb-4 text-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
+        SESI INSIGHT • Strategy &amp; Sustainability (SRS) • Sabah Electricity Sdn. Bhd.
+      </footer>
     </div>
   );
 }

@@ -200,6 +200,14 @@ export default function DesktopSidebar({
             <span>Logout</span>
           </button>
         </div>
+
+        {/* Subtle Inquiries & Support Footnote */}
+        <div
+          className="pt-1 text-center text-[10px] font-medium text-slate-400 dark:text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-default"
+          title="For inquiries or support, contact Strategy & Sustainability (SRS) — Sabah Electricity Sdn. Bhd."
+        >
+          Inquiries &amp; Support: SRS
+        </div>
       </div>
     </aside>
   );

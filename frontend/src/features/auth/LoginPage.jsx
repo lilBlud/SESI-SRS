@@ -47,7 +47,7 @@ export default function LoginPage({ onLogin }) {
 
     const gateToken = getGateToken();
     if (!gateToken) {
-      setErrorMsg('Session gate expired. Please re-enter the pilot access passcode.');
+      setErrorMsg('Session expired. Please sign in with your Sabah Electricity Staff Portal credentials.');
       return;
     }
 
@@ -59,7 +59,7 @@ export default function LoginPage({ onLogin }) {
         headers: { Authorization: `Bearer ${gateToken}` },
       });
       if (!res.ok) {
-        setErrorMsg('Demo access requires an active pilot passcode session. Please re-unlock.');
+        setErrorMsg('Demo access is currently unavailable. Please sign in with your Sabah Electricity Staff Portal credentials.');
         return;
       }
       const data = await res.json();

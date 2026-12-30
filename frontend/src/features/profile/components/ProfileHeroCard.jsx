@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SiGamanRobotAvatar } from '../../../components/ui/SiGamanRobotAvatar';
 
 export function ProfileHeroCard({
   user,
@@ -99,8 +100,10 @@ export function ProfileHeroCard({
           </div>
         </div>
 
-        {/* Right: Quick Action Controls */}
-        <div className="flex items-center gap-2 pt-3 sm:pt-0 border-t border-slate-100 dark:border-slate-700/60 sm:border-t-0 sm:shrink-0">
+        {/* Right: Si Gaman Robot Companion (Profile Only) & Quick Action Controls */}
+        <div className="flex items-center justify-between sm:justify-end gap-3 pt-3 sm:pt-0 border-t border-slate-100 dark:border-slate-700/60 sm:border-t-0 sm:shrink-0">
+          <SiGamanRobotAvatar size="sm" showLabel={true} />
+          <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onOpenEditNameModal}
@@ -121,6 +124,7 @@ export function ProfileHeroCard({
             </svg>
             Change Photo
           </button>
+          </div>
         </div>
       </div>
     </div>

@@ -7,12 +7,29 @@ import { ImageViewerModal } from '../../../components/modals';
 import { exportBookmarksToPdf, exportSingleTermToPdf } from '../../../utils/pdfExport';
 import { unpackPosterImages } from '../../../domain/glossaryModel';
 import { MODAL_BACKDROP, MODAL_DIALOG, getScrollBehavior } from '../../../utils/motionConfig';
+import { formatStaffWatermark } from '../../../utils/imageUtils';
 import { GlossaryTermDetailCard } from '../../glossary/components';
 
-export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab }) {
+function getBookmarkYear(bm) {
+  const raw = bm?.bookmarkedAt || bm?.postedAt || bm?.PostedAt || bm?.createdAt || bm?.CreatedAt;
+  if (!raw) return String(new Date().getFullYear());
+  const d = new Date(raw);
+  const y = d.getFullYear();
+  return Number.isFinite(y) ? String(y) : String(new Date().getFullYear());
+}
+
+export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab, user }) {
+  const watermarkText = formatStaffWatermark(user);
   const [activeBookmark, setActiveBookmark] = useState(null);
+  const [selectedYear, setSelectedYear] = useState('All');
   const [imgViewerIdx, setImgViewerIdx] = useState(null);
   const scrollRef = useRef(null);
+
+  const availableYears = Array.from(new Set(bookmarks.map(getBookmarkYear))).sort((a, b) => b.localeCompare(a));
+  const activeYearFilter = selectedYear !== 'All' && !availableYears.includes(selectedYear) ? 'All' : selectedYear;
+  const visibleBookmarks = activeYearFilter === 'All'
+    ? bookmarks
+    : bookmarks.filter(bm => getBookmarkYear(bm) === activeYearFilter);
 
   useEffect(() => {
     if (!activeBookmark || imgViewerIdx !== null) return undefined;
@@ -48,18 +65,41 @@ export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab 
             </h3>
             {bookmarks.length > 0 && (
               <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 tabular-nums">
-                {bookmarks.length}
+                {visibleBookmarks.length}
               </span>
             )}
           </div>
+          {availableYears.length > 0 && (
+            <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+              {['All', ...availableYears].map(yr => (
+                <button
+                  key={yr}
+                  type="button"
+                  onClick={() => setSelectedYear(yr)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                    activeYearFilter === yr
+                      ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {yr === 'All' ? 'All Years' : yr}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2 self-end sm:self-auto">
-          {bookmarks.length > 0 && (
+          {visibleBookmarks.length > 0 && (
             <>
               <button
                 type="button"
-                onClick={() => exportBookmarksToPdf(bookmarks)}
+                onClick={() => exportBookmarksToPdf(visibleBookmarks, {
+                  watermarkText,
+                  headingLabel: activeYearFilter === 'All'
+                    ? 'Saved Bookmarks Archive'
+                    : `Saved Bookmarks (${activeYearFilter})`,
+                })}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-xs font-bold transition-[transform,background-color] active:scale-95 shadow-xs shrink-0"
                 title="Download PDF Reference Guide of saved bookmarks"
               >
@@ -134,7 +174,7 @@ export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab 
           ref={scrollRef}
           className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory pb-3 scrollbar-hide mask-fade-x -mx-4 px-5 sm:mx-0 sm:px-3"
         >
-          {bookmarks.map((bm, idx) => {
+          {visibleBookmarks.map((bm, idx) => {
             if (bm.type === 'poster') {
               const img = unpackPosterImages(bm)[0] || null;
               return (
@@ -274,7 +314,7 @@ export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab 
                       {allImages.length > 0 && (
                         <button
                           type="button"
-                          onClick={() => saveImage(allImages[0], `${(activeBookmark.title || 'poster').replace(/\s+/g, '_')}.png`)}
+                          onClick={() => saveImage(allImages[0], `${(activeBookmark.title || 'poster').replace(/\s+/g, '_')}.png`, { watermarkText })}
                           className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold rounded-xl transition-[transform,background-color] active:scale-95"
                         >
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -306,7 +346,7 @@ export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab 
                       <GlossaryTermDetailCard
                         item={activeBookmark}
                         variant="compact"
-                        onExportPdf={exportSingleTermToPdf}
+                        onExportPdf={(item, meta) => exportSingleTermToPdf(item, meta, { watermarkText })}
                       />
                     </div>
                   </div>
@@ -326,6 +366,7 @@ export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab 
         currentIndex={imgViewerIdx ?? 0}
         onClose={() => setImgViewerIdx(null)}
         onChangeIndex={setImgViewerIdx}
+        watermarkText={watermarkText}
       />
     </div>
   );

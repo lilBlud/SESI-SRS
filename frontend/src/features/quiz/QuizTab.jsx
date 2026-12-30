@@ -23,6 +23,7 @@ export function QuizTab({ user, streak, onStreakUpdate }) {
   const [currentQ, setCurrentQ] = useState(0);
   const [selected, setSelected] = useState(null);
   const [answered, setAnswered] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [answers, setAnswers] = useState([]);
   const [score, setScore] = useState(0);
   const [qStartTime, setQStartTime] = useState(0);
@@ -110,6 +111,7 @@ export function QuizTab({ user, streak, onStreakUpdate }) {
       setCurrentQ(0);
       setSelected(null);
       setAnswered(false);
+      setIsSubmitting(false);
       setAnswers([]);
       setScore(0);
       setQStartTime(Date.now());
@@ -121,13 +123,13 @@ export function QuizTab({ user, streak, onStreakUpdate }) {
   };
 
   const handleSelectAnswer = async (idx) => {
-    if (answered) return;
+    if (answered || isSubmitting) return;
 
     const timeTakenMs = Date.now() - qStartTime;
     const timeTakenSeconds = Math.floor(timeTakenMs / 1000);
 
     setSelected(idx);
-    setAnswered(true);
+    setIsSubmitting(true);
     const q = questions[currentQ];
     const selectedText = (q.options || [])[idx] || '';
 
@@ -138,58 +140,65 @@ export function QuizTab({ user, streak, onStreakUpdate }) {
     let isCorrect = resolvedCorrectIndex != null ? idx === resolvedCorrectIndex : false;
     let pointsAwarded = 0;
 
-    if (!isDemoUser && isFirstTime) {
-      try {
-        const res = await recordQuizAnswerDirect({
-          Username: USERNAME,
-          PreferredName: user?.preferredName || '',
-          Division: DIVISION,
-          Month: selectedMonth,
-          QuestionId: q.id || 0,
-          QuestionText: q.question || '',
-          SelectedOption: selectedText,
-          TimeTakenSeconds: timeTakenSeconds,
-          staff_id: user?.id || null
-        });
-        if (res && typeof (res.isCorrect ?? res.IsCorrect) === 'boolean') {
-          isCorrect = Boolean(res.isCorrect ?? res.IsCorrect);
-          pointsAwarded = Number(res.pointsAwarded ?? res.PointsAwarded ?? 0);
-          if (res.correctIndex !== undefined || res.CorrectIndex !== undefined) {
-            resolvedCorrectIndex = res.correctIndex ?? res.CorrectIndex;
+    try {
+      let verifiedBySubmit = false;
+      if (!isDemoUser && isFirstTime) {
+        try {
+          const res = await recordQuizAnswerDirect({
+            Username: USERNAME,
+            PreferredName: user?.preferredName || '',
+            Division: DIVISION,
+            Month: selectedMonth,
+            QuestionId: q.id || 0,
+            QuestionText: q.question || '',
+            SelectedOption: selectedText,
+            TimeTakenSeconds: timeTakenSeconds,
+            staff_id: user?.id || null
+          });
+          if (res && typeof (res.isCorrect ?? res.IsCorrect) === 'boolean') {
+            isCorrect = Boolean(res.isCorrect ?? res.IsCorrect);
+            pointsAwarded = Number(res.pointsAwarded ?? res.PointsAwarded ?? 0);
+            if (res.correctIndex !== undefined || res.CorrectIndex !== undefined) {
+              resolvedCorrectIndex = res.correctIndex ?? res.CorrectIndex;
+            }
+            verifiedBySubmit = true;
           }
-        } else if (resolvedCorrectIndex != null && isCorrect) {
-          pointsAwarded = Math.max(500, 1000 - (timeTakenSeconds * 10));
+        } catch (err) {
+          console.warn('Failed to submit quiz answer:', err);
         }
-      } catch (err) {
-        console.warn('Failed to submit quiz answer:', err);
       }
-    } else if (resolvedCorrectIndex == null) {
-      try {
-        const checkRes = await verifyQuizOptionDirect(q.id || 0, selectedText);
-        if (checkRes) {
-          isCorrect = Boolean(checkRes.isCorrect ?? checkRes.IsCorrect);
-          resolvedCorrectIndex = checkRes.correctIndex ?? checkRes.CorrectIndex ?? null;
+
+      if (!verifiedBySubmit && resolvedCorrectIndex == null) {
+        try {
+          const checkRes = await verifyQuizOptionDirect(q.id || 0, selectedText);
+          if (checkRes) {
+            isCorrect = Boolean(checkRes.isCorrect ?? checkRes.IsCorrect);
+            resolvedCorrectIndex = checkRes.correctIndex ?? checkRes.CorrectIndex ?? null;
+          }
+        } catch (err) {
+          console.warn('Failed to verify quiz option:', err);
         }
-      } catch (err) {
-        console.warn('Failed to verify quiz option:', err);
       }
-    }
 
-    if (pointsAwarded > 0) {
-      setScore(s => s + pointsAwarded);
-    }
-
-    setAnswers(prev => [
-      ...prev,
-      {
-        questionId: q.id,
-        selected: idx,
-        correct: resolvedCorrectIndex,
-        isCorrect,
-        points: pointsAwarded,
-        isFirstTime
+      if (pointsAwarded > 0) {
+        setScore(s => s + pointsAwarded);
       }
-    ]);
+
+      setAnswers(prev => [
+        ...prev,
+        {
+          questionId: q.id,
+          selected: idx,
+          correct: resolvedCorrectIndex,
+          isCorrect,
+          points: pointsAwarded,
+          isFirstTime
+        }
+      ]);
+      setAnswered(true);
+    } finally {
+      setIsSubmitting(false);
+    }
 
     if (isDemoUser) return;
 
@@ -207,6 +216,7 @@ export function QuizTab({ user, streak, onStreakUpdate }) {
       setCurrentQ(c => c + 1);
       setSelected(null);
       setAnswered(false);
+      setIsSubmitting(false);
       setQStartTime(Date.now());
     } else {
       setState('review');
@@ -236,6 +246,7 @@ export function QuizTab({ user, streak, onStreakUpdate }) {
         currentQ={currentQ}
         selected={selected}
         answered={answered}
+        isSubmitting={isSubmitting}
         answers={answers}
         onSelectAnswer={handleSelectAnswer}
         onNextQuestion={handleNextQuestion}

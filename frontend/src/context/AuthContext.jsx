@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { syncUserProfile } from '../services/userService';
-import { AUTH_EXPIRED_EVENT, IS_LOCAL_SSMS, getAuthToken, getGateToken, setAuthToken, setGateToken } from '../services/apiConfig';
+import { AUTH_EXPIRED_EVENT, IS_LOCAL_SSMS, getAuthToken, setAuthToken, setGateToken } from '../services/apiConfig';
 import { isDemoUser } from '../utils/rbac';
 
 const AuthContext = createContext({
   user: null,
-  isPasscodeUnlocked: false,
+  isPasscodeUnlocked: true,
   setIsPasscodeUnlocked: () => { },
   handleUpdateUser: () => { },
   login: () => { },
@@ -13,18 +13,7 @@ const AuthContext = createContext({
 });
 
 export function AuthProvider({ children }) {
-  const [isPasscodeUnlocked, setIsPasscodeUnlocked] = useState(() => {
-    try {
-      const unlocked = localStorage.getItem('sesi_passcode_unlocked') === 'true';
-      if (unlocked && IS_LOCAL_SSMS && !getAuthToken() && !getGateToken()) {
-        localStorage.removeItem('sesi_passcode_unlocked');
-        return false;
-      }
-      return unlocked;
-    } catch {
-      return false;
-    }
-  });
+  const [isPasscodeUnlocked, setIsPasscodeUnlocked] = useState(true);
 
   const [user, setUser] = useState(() => {
     try {
@@ -83,9 +72,7 @@ export function AuthProvider({ children }) {
     try {
       localStorage.removeItem('sesi_user');
       sessionStorage.removeItem('dismissedInstallPrompt');
-      localStorage.removeItem('sesi_passcode_unlocked');
     } catch { }
-    setIsPasscodeUnlocked(false);
     setUser(null);
   }, []);
 

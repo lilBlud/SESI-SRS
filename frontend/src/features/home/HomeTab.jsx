@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { SlidingPill } from '../../components/ui';
 import { FullLeaderboardModal, ImageViewerModal, EditPreferredNameModal } from '../../components/modals';
-import { currentMonth, CATEGORIES, POSTER_DIVISIONS } from '../../utils/constants';
-import { summarizePosters, filterPosters } from '../../domain/glossaryModel';
+import { currentMonth, CATEGORIES } from '../../utils/constants';
+import { summarizePosters, filterPosters, getPosterYear } from '../../domain/glossaryModel';
 import { getInfographicsDirect, getLeaderboardDirect, updatePreferredNameDirect } from '../../utils/supabaseClient';
 import { getScrollBehavior } from '../../utils/motionConfig';
+import { formatStaffWatermark } from '../../utils/imageUtils';
 import {
   HomeHeroBanner,
   HomeAdminTrafficCard,
@@ -27,7 +27,9 @@ export function HomeTab({
   const [posts, setPosts] = useState([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [postCat, setPostCat] = useState('All');
-  const [postDivision, setPostDivision] = useState('All');
+  const [postQuery, setPostQuery] = useState('');
+  const [postYear, setPostYear] = useState('All');
+  const [postSort, setPostSort] = useState('newest');
   const [leaderboard, setLeaderboard] = useState([]);
   const [loadingLb, setLoadingLb] = useState(true);
   const [showFullLb, setShowFullLb] = useState(false);
@@ -38,6 +40,7 @@ export function HomeTab({
   const realFullName = (user?.fullName || user?.username || user?.email || 'User').trim();
   const greetingName = preferredName || realFullName.split(' ')[0] || 'User';
   const USERNAME = preferredName || realFullName;
+  const watermarkText = formatStaffWatermark(user);
 
   const catScrollRef = useRef(null);
 
@@ -53,15 +56,31 @@ export function HomeTab({
     }
   };
 
-  const { byCategory: postCatCounts, byDivision: postDivCounts } = useMemo(
+  const { byCategory: postCatCounts } = useMemo(
     () => summarizePosters(posts),
     [posts],
   );
 
-  const filteredPosts = useMemo(
-    () => filterPosters(posts, { category: postCat, division: postDivision }),
-    [posts, postCat, postDivision],
+  const postYears = useMemo(() => {
+    const years = new Set();
+    for (const p of posts) {
+      const y = getPosterYear(p);
+      if (y) years.add(y);
+    }
+    return Array.from(years).sort((a, b) => b.localeCompare(a));
+  }, [posts]);
+
+  const visibleCategories = useMemo(
+    () => CATEGORIES.filter(c => c.key === 'All' || c.key === postCat || (postCatCounts[c.key] || 0) > 0),
+    [postCat, postCatCounts],
   );
+
+  const filteredPosts = useMemo(
+    () => filterPosters(posts, { category: postCat, query: postQuery, year: postYear, sort: postSort }),
+    [posts, postCat, postQuery, postYear, postSort],
+  );
+
+  const hasActivePostFilter = postCat !== 'All' || postQuery.trim() !== '' || postYear !== 'All';
 
   const fetchLeaderboard = useCallback(() => {
     getLeaderboardDirect(currentMonth)
@@ -172,22 +191,16 @@ export function HomeTab({
             </div>
           )}
 
-          {/* ── MOBILE-ONLY: Leaderboard & Admin Traffic (Retaining 100% Mobile Order) ── */}
-          <div className="lg:hidden space-y-5">
-            <HomeAdminTrafficCard
-              isAdmin={user?.role === 'Admin'}
-              visitorStats={visitorStats}
-              onOpenAdmin={() => setActiveTab && setActiveTab('admin')}
-            />
-            <HomeLeaderboardPodium
-              leaderboard={leaderboard}
-              loadingLb={loadingLb}
-              user={user}
-              streak={streak}
-              onViewAll={() => setShowFullLb(true)}
-              onTakeQuiz={() => setActiveTab('quiz')}
-            />
-          </div>
+          {/* ── MOBILE-ONLY: Admin Traffic Card above feed ── */}
+          {user?.role === 'Admin' && (
+            <div className="lg:hidden">
+              <HomeAdminTrafficCard
+                isAdmin={true}
+                visitorStats={visitorStats}
+                onOpenAdmin={() => setActiveTab && setActiveTab('admin')}
+              />
+            </div>
+          )}
 
           {/* ── Posts Section (Responsive 2-Column Grid on Desktop) ── */}
           <div id="posts" className="scroll-mt-28 space-y-4">
@@ -220,6 +233,58 @@ export function HomeTab({
               </div>
             </div>
 
+            {/* Post Search, Year & Sort Filter Bar */}
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1 min-w-0">
+                <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.1" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input
+                  type="text"
+                  value={postQuery}
+                  onChange={(e) => setPostQuery(e.target.value)}
+                  placeholder="Filter posts by title, keyword, or topic..."
+                  aria-label="Filter posts"
+                  className="w-full h-10 pl-10 pr-8 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
+                />
+                {postQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setPostQuery('')}
+                    aria-label="Clear post search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold px-1"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {postYears.length > 0 && (
+                  <select
+                    value={postYear}
+                    onChange={(e) => setPostYear(e.target.value)}
+                    aria-label="Filter posts by year"
+                    className="h-10 px-3 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                  >
+                    <option value="All">All Years</option>
+                    {postYears.map(yr => (
+                      <option key={yr} value={yr}>{yr}</option>
+                    ))}
+                  </select>
+                )}
+                <select
+                  value={postSort}
+                  onChange={(e) => setPostSort(e.target.value)}
+                  aria-label="Sort posts"
+                  className="h-10 px-3 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                >
+                  <option value="newest">Latest First</option>
+                  <option value="oldest">Oldest First</option>
+                </select>
+              </div>
+            </div>
+
             {/* Sleek Horizontal Category Chips Filter with Navigation Controls */}
             <div className="flex items-center gap-1.5 w-full">
               {/* Left Scroll Arrow (Desktop / Tablet only) */}
@@ -247,7 +312,7 @@ export function HomeTab({
                 }}
                 className="flex-1 flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 px-2 scrollbar-none no-scrollbar scroll-smooth mask-fade-x"
               >
-                {CATEGORIES.map(c => {
+                {visibleCategories.map(c => {
                   const isSelected = postCat === c.key;
                   const count = c.key === 'All' ? posts.length : (postCatCounts[c.key] || 0);
                   return (
@@ -292,46 +357,6 @@ export function HomeTab({
               </button>
             </div>
 
-            {/* Division Attribution Filter Strip */}
-            <div className="flex items-center gap-1.5 flex-wrap px-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1">
-                Division
-              </span>
-              {['All', ...POSTER_DIVISIONS].map(div => {
-                const isSelected = postDivision === div;
-                const count = div === 'All' ? posts.length : (postDivCounts[div] || 0);
-                return (
-                  <button
-                    key={div}
-                    type="button"
-                    onClick={() => setPostDivision(div)}
-                    className={`relative min-h-[34px] flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition-colors duration-150 active:scale-95 border ${
-                      isSelected
-                        ? 'text-white border-transparent'
-                        : 'bg-white dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700/70 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {isSelected && (
-                      <SlidingPill
-                        layoutId="home-division-pill"
-                        className="rounded-xl bg-emerald-600 shadow-sm"
-                      />
-                    )}
-                    <span className="relative z-10">{div === 'All' ? 'All Divisions' : div}</span>
-                    <span
-                      className={`relative z-10 text-[10.5px] px-1.5 py-0.5 rounded-md tabular-nums font-extrabold ${
-                        isSelected
-                          ? 'bg-white/20 text-white'
-                          : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
             {/* Posts Grid: 1 column on mobile, 2 columns on widescreen */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch">
               {loadingPosts && posts.length === 0 ? (
@@ -341,16 +366,17 @@ export function HomeTab({
               ) : filteredPosts.length === 0 ? (
                 <div className="xl:col-span-2 bg-white/90 dark:bg-slate-900/90 border-alpha concentric-card p-8 text-center space-y-3 shadow-xs">
                   <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-                    {postCat !== 'All' || postDivision !== 'All'
-                      ? 'No posters match the selected category or division filter.'
+                    {hasActivePostFilter
+                      ? 'No posters match the selected filter.'
                       : 'No posters published yet.'}
                   </p>
-                  {(postCat !== 'All' || postDivision !== 'All') && (
+                  {hasActivePostFilter && (
                     <button
                       type="button"
                       onClick={() => {
                         setPostCat('All');
-                        setPostDivision('All');
+                        setPostQuery('');
+                        setPostYear('All');
                       }}
                       className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-95 shadow-xs"
                     >
@@ -365,9 +391,22 @@ export function HomeTab({
                   bookmarked={isBookmarked(post.id, 'poster')}
                   onToggleBookmark={toggleBookmark}
                   onImageClick={(images, idx) => setImgViewerPost({ images, idx })}
+                  watermarkText={watermarkText}
                 />
               ))}
             </div>
+          </div>
+
+          {/* ── MOBILE-ONLY: Leaderboard below Latest Posts ── */}
+          <div className="lg:hidden pt-2">
+            <HomeLeaderboardPodium
+              leaderboard={leaderboard}
+              loadingLb={loadingLb}
+              user={user}
+              streak={streak}
+              onViewAll={() => setShowFullLb(true)}
+              onTakeQuiz={() => setActiveTab('quiz')}
+            />
           </div>
         </div>
 
@@ -403,6 +442,7 @@ export function HomeTab({
         images={imgViewerPost?.images || []}
         currentIndex={imgViewerPost?.idx || 0}
         onChangeIndex={(newIdx) => setImgViewerPost(prev => prev ? ({ ...prev, idx: newIdx }) : null)}
+        watermarkText={watermarkText}
       />
 
       {/* Edit Preferred Name Modal */}

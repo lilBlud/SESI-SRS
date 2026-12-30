@@ -28,7 +28,7 @@ export default function InstallAppModal({
           {...MODAL_BACKDROP}
           role="dialog"
           aria-modal="true"
-          aria-label="Install SESI App"
+          aria-label="Install SESI INSIGHT"
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
           onClick={onDismiss}
         >
@@ -46,31 +46,28 @@ export default function InstallAppModal({
               </svg>
             </div>
 
-            <h3 className="text-[20px] font-black text-slate-900 dark:text-white mb-2">Install SESI App</h3>
+            <h3 className="text-[20px] font-black text-slate-900 dark:text-white mb-2">Install SESI INSIGHT</h3>
 
             <p className="text-[14px] text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
-              For the best experience, install this app on your device!
+              Add SESI INSIGHT to your device for instant, full-screen access!
               {deferredPrompt ? (
                 <>
                   <br /><br />
-                  <span className="text-[12px] bg-slate-100 dark:bg-slate-800 p-2 rounded-lg block text-left">
-                    <strong>Android:</strong><br />
-                    Tap the <strong>Install App</strong> button below to add it directly to your home screen!
+                  <span className="text-[12px] bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl block text-left">
+                    <strong>Android / Desktop Chrome:</strong><br />
+                    Tap <strong>Install App</strong> below to add SESI INSIGHT directly to your home screen or desktop.
                   </span>
                 </>
               ) : (
                 <>
                   <br /><br />
-                  <span className="text-[12px] bg-slate-100 dark:bg-slate-800 p-2 rounded-lg block text-left">
-                    <strong>iOS / iPhone:</strong><br />
-                    Tap <strong className="text-slate-700 dark:text-slate-200">Share</strong>{' '}
-                    <svg className="inline w-4 h-4 text-slate-700 dark:text-slate-200 -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                    </svg>{' '}
-                    then <strong className="text-slate-700 dark:text-slate-200">Add to Home Screen</strong>{' '}
-                    <svg className="inline w-4 h-4 text-slate-700 dark:text-slate-200 -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-                    </svg>
+                  <span className="text-[12px] bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl block text-left space-y-1.5">
+                    <span className="block">
+                      <strong>iOS / Safari:</strong> Tap <strong className="text-slate-700 dark:text-slate-200">Share</strong> → <strong className="text-slate-700 dark:text-slate-200">Add to Home Screen</strong>.
+                    </span>
+                    <span className="block">
+                      <strong>Android / Desktop:</strong> Open browser menu (<strong>⋮</strong>) → <strong>Install app</strong> or <strong>Add to Home Screen</strong>.
+                    </span>
                   </span>
                 </>
               )}

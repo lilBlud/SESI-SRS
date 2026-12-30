@@ -14,14 +14,14 @@ export function QuizActiveView({
   currentQ,
   selected,
   answered,
+  isSubmitting = false,
   answers,
   onSelectAnswer,
   onNextQuestion,
   onExit
 }) {
   const q = questions[currentQ];
-  const lastAns = answers[answers.length - 1];
-  const currentAns = answered ? (answers.find(a => a.questionId === q?.id) || lastAns) : null;
+  const currentAns = answered ? (answers.find(a => a.questionId === q?.id) || null) : null;
   const resolvedCorrectIndex = q?.correctIndex ?? currentAns?.correct ?? null;
   const progressPct = questions.length > 0 ? Math.round(((currentQ + 1) / questions.length) * 100) : 0;
 
@@ -103,6 +103,10 @@ export function QuizActiveView({
                 } else {
                   styles = 'opacity-50';
                 }
+              } else if (isSubmitting && idx === selected) {
+                styles = 'bg-emerald-50/70 border-emerald-400 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200 animate-pulse';
+              } else if (isSubmitting) {
+                styles = 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 opacity-60';
               }
 
               const feedbackAnim = isCorrectOption
@@ -116,8 +120,8 @@ export function QuizActiveView({
                   key={idx}
                   type="button"
                   onClick={() => onSelectAnswer(idx)}
-                  disabled={answered}
-                  whileTap={answered ? undefined : { scale: 0.985 }}
+                  disabled={answered || isSubmitting}
+                  whileTap={answered || isSubmitting ? undefined : { scale: 0.985 }}
                   animate={feedbackAnim}
                   transition={{ duration: isWrongSelected ? 0.28 : 0.22, ease: EASE_OUT_EXPO }}
                   className={`w-full text-left p-4 rounded-2xl border-2 text-[14.5px] font-medium leading-snug transition-colors ${styles}`}
@@ -150,7 +154,7 @@ export function QuizActiveView({
 
       {/* ─── Results Feedback & Next Button ─── */}
       <AnimatePresence>
-        {answered && (
+        {answered && currentAns && (
           <m.div
             key={`feedback-${currentQ}`}
             initial={{ opacity: 0, y: 10, scale: 0.98 }}
@@ -162,7 +166,7 @@ export function QuizActiveView({
             aria-live="polite"
           >
             <div
-              className={`alert justify-center rounded-2xl border-alpha py-3 ${lastAns?.isCorrect
+              className={`alert justify-center rounded-2xl border-alpha py-3 ${currentAns.isCorrect
                 ? 'alert-success bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
                 : 'alert-error bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200'
                 }`}
@@ -170,7 +174,7 @@ export function QuizActiveView({
               {isPracticeMode ? (
                 <div className="flex flex-col items-center justify-center gap-0.5 text-center">
                   <span className="font-black text-lg">
-                    {lastAns?.isCorrect ? '✓ Correct Answer' : '✗ Incorrect Answer'}
+                    {currentAns.isCorrect ? '✓ Correct Answer' : '✗ Incorrect Answer'}
                   </span>
                   <span className="text-xs font-semibold opacity-80">
                     Practice Mode • 0 pts awarded
@@ -178,7 +182,7 @@ export function QuizActiveView({
                 </div>
               ) : (
                 <span className="font-extrabold text-lg tabular-nums tracking-tight">
-                  {lastAns?.isCorrect ? `✓ +${lastAns?.points || 0} Points` : '✗ 0 Points'}
+                  {currentAns.isCorrect ? `✓ +${currentAns.points || 0} Points` : '✗ 0 Points'}
                 </span>
               )}
             </div>

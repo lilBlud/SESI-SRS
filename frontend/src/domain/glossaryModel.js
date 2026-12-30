@@ -110,13 +110,27 @@ export function summarizePosters(posts = []) {
 }
 
 /**
- * Filter posters by category, division, and search query.
+ * Extract the 4-digit year from a poster's postedAt timestamp (or null if unavailable).
  */
-export function filterPosters(posts = [], { category = 'All', division = 'All', query = '' } = {}) {
+export function getPosterYear(post) {
+  const raw = post?.postedAt ?? post?.PostedAt;
+  if (!raw) return null;
+  const d = new Date(raw);
+  const year = d.getFullYear();
+  return Number.isFinite(year) ? String(year) : null;
+}
+
+/**
+ * Filter and sort posters by category, division, year, search query, and recency.
+ */
+export function filterPosters(posts = [], { category = 'All', division = 'All', query = '', year = 'All', sort = 'newest' } = {}) {
   const q = String(query || '').trim().toLowerCase();
-  return posts.filter(post => {
+  const targetYear = year && year !== 'All' ? String(year) : null;
+
+  const filtered = posts.filter(post => {
     if (category !== 'All' && (post?.category || 'General') !== category) return false;
     if (division !== 'All' && (post?.division || '') !== division) return false;
+    if (targetYear && getPosterYear(post) !== targetYear) return false;
     if (!q) return true;
     return (
       (post?.title || '').toLowerCase().includes(q) ||
@@ -124,5 +138,12 @@ export function filterPosters(posts = [], { category = 'All', division = 'All', 
       (post?.category || '').toLowerCase().includes(q) ||
       (post?.division || '').toLowerCase().includes(q)
     );
+  });
+
+  return [...filtered].sort((a, b) => {
+    const tA = a?.postedAt || a?.PostedAt ? new Date(a.postedAt || a.PostedAt).getTime() : 0;
+    const tB = b?.postedAt || b?.PostedAt ? new Date(b.postedAt || b.PostedAt).getTime() : 0;
+    const diff = (Number.isFinite(tB) ? tB : 0) - (Number.isFinite(tA) ? tA : 0);
+    return sort === 'oldest' ? -diff : diff;
   });
 }

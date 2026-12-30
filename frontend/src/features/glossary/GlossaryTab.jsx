@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { AnimatePresence, m } from 'motion/react';
-import { getColor } from '../../utils/constants';
+import { getColor, getCatMeta } from '../../utils/constants';
 import { EASE_OUT_EXPO } from '../../utils/motionConfig';
 import { SlidingPill } from '../../components/ui';
 import { recordUserActivity } from '../../services/userService';
 import { normalizeGlossaryTerm } from '../../domain/glossaryModel';
+import { exportSingleTermToPdf } from '../../utils/pdfExport';
+import { formatStaffWatermark } from '../../utils/imageUtils';
 import { FutureGenMapModal } from '../../components/modals';
 import {
   GlossaryCategoryBar,
@@ -99,6 +101,11 @@ export function GlossaryTab({
   }, [triggerActivityRecord]);
 
   const activeFlashcard = filtered[Math.min(flashcardIdx, Math.max(0, filtered.length - 1))];
+  const handleExportPdf = useCallback((item, meta) => {
+    exportSingleTermToPdf(item, meta || getCatMeta(item?.cat), {
+      watermarkText: formatStaffWatermark(user),
+    });
+  }, [user]);
 
   return (
     <div className="space-y-6 animate-fadeIn pb-12 relative">
@@ -172,7 +179,133 @@ export function GlossaryTab({
         <GlossaryFutureGenCard onOpenMap={() => setIsFutureGenMapOpen(true)} />
       )}
 
-      {/* Desktop Master-Detail Split View */}
+      {/* Desktop Master-Detail Split View (Cards & Flashcards) OR Compact Table View (List) */}
+      {viewMode === 'list' ? (
+        <div className="hidden lg:block space-y-4">
+          <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl rounded-2xl p-3.5 shadow-md ring-1 ring-black/5 dark:ring-white/10 space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="relative flex-1">
+                <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input
+                  type="text"
+                  placeholder="Filter terms..."
+                  className="w-full pl-10 pr-12 py-2.5 bg-slate-50 dark:bg-slate-800 border-alpha rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-white"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+              </div>
+              <span className="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl tabular-nums shrink-0">
+                {filtered.length} terms
+              </span>
+            </div>
+            <GlossaryCategoryBar
+              cat={cat}
+              setCat={setCat}
+              totalCount={glossary.length}
+              catCounts={catCounts}
+              variant="pills"
+            />
+          </div>
+
+          <div className="bg-white/95 dark:bg-slate-900/95 border-alpha rounded-2xl shadow-md overflow-hidden">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 dark:bg-slate-800/70 border-b border-alpha text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <tr>
+                  <th className="px-5 py-3 font-extrabold w-[22%]">Term</th>
+                  <th className="px-4 py-3 font-extrabold w-[18%]">Category</th>
+                  <th className="px-4 py-3 font-extrabold">Definition / Metric</th>
+                  <th className="px-5 py-3 font-extrabold text-right w-[180px]">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {filtered.map(item => {
+                  const key = item.id || item.term;
+                  const clr = getColor(item.cat);
+                  const isExpanded = expandedId === key;
+                  const isPerfCard = normalizeGlossaryTerm(item).isPerformanceCard;
+                  const bookmarked = isBookmarked(key, 'glossary');
+
+                  return (
+                    <React.Fragment key={key}>
+                      <tr
+                        onClick={() => recordRead(key)}
+                        className={`cursor-pointer transition-colors ${isExpanded ? 'bg-emerald-50/50 dark:bg-emerald-950/20' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'}`}
+                      >
+                        <td className="px-5 py-3.5 align-middle">
+                          <div className="flex items-center gap-2">
+                            <span className="font-black text-slate-900 dark:text-white">{item.term}</span>
+                            {isPerfCard && (
+                              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                                CHART
+                              </span>
+                            )}
+                          </div>
+                          {item.full && !item.term.includes(' ') && (
+                            <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{item.full}</div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 align-middle">
+                          <span className={`inline-block text-[11px] font-bold px-2.5 py-1 rounded-lg ${clr.bg} ${clr.text}`}>
+                            {item.cat}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 align-middle text-xs text-slate-600 dark:text-slate-300 max-w-md">
+                          <p className="line-clamp-2">{item.desc}</p>
+                        </td>
+                        <td className="px-5 py-3.5 align-middle text-right" onClick={e => e.stopPropagation()}>
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleExportPdf(item, getCatMeta(item.cat))}
+                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200"
+                              title="Save PDF"
+                            >
+                              PDF
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleBookmark(item, 'glossary')}
+                              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold ${
+                                bookmarked
+                                  ? 'bg-emerald-500 text-white'
+                                  : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
+                              }`}
+                            >
+                              {bookmarked ? 'Saved' : 'Save'}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      {isExpanded && (
+                        <tr>
+                          <td colSpan={4} className="px-6 py-4 bg-slate-50/70 dark:bg-slate-900/60 border-t border-slate-100 dark:border-slate-800">
+                            <GlossaryTermDetailCard
+                              item={item}
+                              variant="compact"
+                              bookmarked={bookmarked}
+                              onToggleBookmark={toggleBookmark}
+                              onExportPdf={handleExportPdf}
+                            />
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+                {filtered.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-500">
+                      No terms found matching your criteria.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
       <div className="hidden lg:grid lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-5 xl:col-span-4 2xl:col-span-3 sticky top-6 space-y-4">
           <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl rounded-2xl p-3 shadow-md ring-1 ring-black/5 dark:ring-white/10">
@@ -317,6 +450,7 @@ export function GlossaryTab({
               variant="desktop"
               bookmarked={isBookmarked(activeDetailItem.id || activeDetailItem.term, 'glossary')}
               onToggleBookmark={toggleBookmark}
+              onExportPdf={handleExportPdf}
             />
           ) : (
             <div className="bg-white/90 dark:bg-slate-900/90 rounded-3xl p-12 text-center text-slate-400">
@@ -325,6 +459,7 @@ export function GlossaryTab({
           )}
         </div>
       </div>
+      )}
 
       {/* Mobile Cards & Table Views */}
       <div className="lg:hidden">
@@ -389,6 +524,7 @@ export function GlossaryTab({
                             variant="compact"
                             bookmarked={isBookmarked(key, 'glossary')}
                             onToggleBookmark={toggleBookmark}
+                            onExportPdf={handleExportPdf}
                           />
                         </div>
                       </m.div>
@@ -433,6 +569,7 @@ export function GlossaryTab({
                           variant="compact"
                           bookmarked={isBookmarked(key, 'glossary')}
                           onToggleBookmark={toggleBookmark}
+                          onExportPdf={handleExportPdf}
                           showStreakBadge={false}
                         />
                       </td>
@@ -466,6 +603,7 @@ export function GlossaryTab({
         isOpen={isFutureGenMapOpen}
         onClose={() => setIsFutureGenMapOpen(false)}
         isDark={isDark}
+        user={user}
       />
     </div>
   );

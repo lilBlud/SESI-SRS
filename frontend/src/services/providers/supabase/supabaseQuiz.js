@@ -237,14 +237,24 @@ export const supabaseQuiz = {
       }
     }
 
-    const { data, error } = await supabase.from('UserAnswers').insert([
+    const questionId = Number(payload?.QuestionId ?? payload?.questionId ?? 0);
+    const selectedOption = String(payload?.SelectedOption ?? payload?.selectedOption ?? '');
+    const timeTakenSeconds = Number(payload?.TimeTakenSeconds ?? payload?.timeTakenSeconds ?? 0);
+    const verified = await this.verifyQuizOption(questionId, selectedOption);
+    const isCorrect = Boolean(verified?.isCorrect ?? verified?.IsCorrect);
+    const correctIndex = verified?.correctIndex ?? verified?.CorrectIndex ?? null;
+    const pointsAwarded = isCorrect ? Math.max(500, 1000 - (timeTakenSeconds * 10)) : 0;
+
+    const { error } = await supabase.from('UserAnswers').insert([
       {
         ...payload,
+        IsCorrect: isCorrect,
+        PointsAwarded: pointsAwarded,
         DateAnswered: new Date().toISOString(),
       },
     ]);
     if (error) throw error;
-    return data;
+    return { isCorrect, correctIndex, pointsAwarded };
   },
 
   async getUserQuizStatus(month, usernameOrTargets) {

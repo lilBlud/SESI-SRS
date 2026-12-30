@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import LoginPage from './features/auth/LoginPage';
 import { EASE_OUT_EXPO } from './utils/motionConfig';
-import PasscodeGate from './features/auth/PasscodeGate';
 import { getGlossary, clearInfographicsCache } from './features/glossary/glossaryService';
 import { getUserStreak } from './services/userService';
 import { TabPanelTransition } from './components/ui';
@@ -28,7 +27,7 @@ const ProfileTab = lazy(() => import('./features/profile/ProfileTab').then(m => 
 const AdminTab = lazy(() => import('./features/admin/AdminTab'));
 
 function App() {
-  const { user, isPasscodeUnlocked, setIsPasscodeUnlocked, handleUpdateUser, login, logout } = useAuth();
+  const { user, handleUpdateUser, login, logout } = useAuth();
   const { isDark, toggleTheme: handleToggleTheme } = useTheme();
   const [activeGlossaryCat, setActiveGlossaryCat] = useState('All');
   const [glossary, setGlossary] = useState(() => {
@@ -143,22 +142,6 @@ function App() {
     logout();
     setStreak(0);
   };
-
-  if (!isPasscodeUnlocked) {
-    return (
-      <PasscodeGate
-        isDark={isDark}
-        onUnlock={() => {
-          setIsPasscodeUnlocked(true);
-          try {
-            localStorage.setItem('sesi_passcode_unlocked', 'true');
-          } catch {
-            // Ignore storage errors in restricted contexts
-          }
-        }}
-      />
-    );
-  }
 
   if (!user) {
     return <LoginPage onLogin={handleLogin} />;

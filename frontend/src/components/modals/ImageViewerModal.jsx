@@ -9,7 +9,8 @@ export function ImageViewerModal({
   images = [],
   currentIndex = 0,
   onClose,
-  onChangeIndex
+  onChangeIndex,
+  watermarkText = ''
 }) {
   const currentIdx = Math.min(Math.max(0, currentIndex), Math.max(0, images.length - 1));
   const currentImg = images[currentIdx];
@@ -87,7 +88,7 @@ export function ImageViewerModal({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            saveImage(currentImg, `sesi-poster-${currentIdx + 1}.png`);
+            saveImage(currentImg, `sesi-poster-${currentIdx + 1}.png`, watermarkText ? { watermarkText } : undefined);
           }}
           className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1.5 text-white active:scale-95 transition-[transform,background-color] duration-150 text-xs font-bold"
           aria-label="Download image"

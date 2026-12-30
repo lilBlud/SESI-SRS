@@ -112,22 +112,38 @@ export function GlossaryTermDetailCard({
             )}
           </div>
 
-          {onToggleBookmark && (
-            <button
-              type="button"
-              onClick={() => onToggleBookmark(item, 'glossary')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl transition-all active:scale-95 text-xs lg:text-sm font-bold ${
-                bookmarked
-                  ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
-                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
-              }`}
-            >
-              <svg className="w-4 h-4" fill={bookmarked ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
-              <span>{bookmarked ? 'Saved to Bookmarks' : 'Bookmark Term'}</span>
-            </button>
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {onExportPdf && (
+              <button
+                type="button"
+                onClick={() => onExportPdf(item, catMeta)}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all active:scale-95 text-xs lg:text-sm font-bold border border-slate-200/70 dark:border-slate-700/60"
+                title="Download term and trend chart as PDF"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Save PDF</span>
+              </button>
+            )}
+
+            {onToggleBookmark && (
+              <button
+                type="button"
+                onClick={() => onToggleBookmark(item, 'glossary')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl transition-all active:scale-95 text-xs lg:text-sm font-bold ${
+                  bookmarked
+                    ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
+                    : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                <svg className="w-4 h-4" fill={bookmarked ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                <span>{bookmarked ? 'Saved to Bookmarks' : 'Bookmark Term'}</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Definition */}
