@@ -425,6 +425,60 @@
               box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ── Sabah Grid Blueprint Live Electricity Flow ── */
+@keyframes grid-pulse-flow {
+  from {
+    stroke-dashoffset: 162;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes grid-dash-march {
+  from {
+    stroke-dashoffset: 44;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes grid-beacon-pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.grid-flow-275kv {
+  stroke-dasharray: 24 138;
+  animation: grid-pulse-flow 3.8s linear infinite;
+}
+.grid-flow-132kv {
+  stroke-dasharray: 14 148;
+  animation: grid-pulse-flow 5.2s linear infinite;
+}
+.grid-flow-future {
+  stroke-dasharray: 5 6;
+  animation: grid-dash-march 3.6s linear infinite;
+}
+.grid-beacon-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: grid-beacon-pulse 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.login-svg-theme {
+  transition: fill 500ms cubic-bezier(0.22, 1, 0.36, 1),
+              stroke 500ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* ─── Smooth Theme Transition System (View Transitions API + CSS Fallback) ─── */
 ::view-transition-old(root),
 ::view-transition-new(root) {
