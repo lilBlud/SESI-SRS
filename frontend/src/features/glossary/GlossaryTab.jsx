@@ -4,7 +4,7 @@ import { getColor, getCatMeta } from '../../utils/constants';
 import { EASE_OUT_EXPO } from '../../utils/motionConfig';
 import { SlidingPill } from '../../components/ui';
 import { recordUserActivity } from '../../services/userService';
-import { normalizeGlossaryTerm } from '../../domain/glossaryModel';
+import { normalizeGlossaryTerm, searchGlossaryTerms } from '../../domain/glossaryModel';
 import { exportSingleTermToPdf } from '../../utils/pdfExport';
 import { formatStaffWatermark } from '../../utils/imageUtils';
 import { FutureGenMapModal } from '../../components/modals';
@@ -40,17 +40,17 @@ export function GlossaryTab({
   const searchInputRef = useRef(null);
   const username = user?.fullName || user?.preferredName || user?.email || '';
 
-  const filtered = useMemo(() => {
-    const s = search.toLowerCase();
-    return glossary.filter(item => {
-      const matchSearch =
-        (item.term || '').toLowerCase().includes(s) ||
-        (item.full || '').toLowerCase().includes(s) ||
-        (item.desc || '').toLowerCase().includes(s);
-      const matchCat = cat === 'All' || item.cat === cat;
-      return matchSearch && matchCat;
-    });
-  }, [glossary, search, cat]);
+  const filtered = useMemo(
+    () => searchGlossaryTerms(glossary, { query: search, category: cat }),
+    [glossary, search, cat]
+  );
+
+  const handleSearchChange = useCallback((nextVal) => {
+    if (!search.trim() && nextVal.trim() && cat !== 'All' && setActiveGlossaryCat) {
+      setActiveGlossaryCat('All');
+    }
+    setSearch(nextVal);
+  }, [search, cat, setActiveGlossaryCat]);
 
   const catCounts = useMemo(() => {
     const counts = {};
@@ -160,7 +160,7 @@ export function GlossaryTab({
             placeholder="Search acronym, term, or keyword... (/ to focus)"
             className="w-full pl-10 pr-20 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-[13.5px] focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-white"
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={e => handleSearchChange(e.target.value)}
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-200/80 dark:bg-slate-700/80 px-2 py-0.5 rounded-md tabular-nums">
             {filtered.length} terms
@@ -194,7 +194,7 @@ export function GlossaryTab({
                   placeholder="Filter terms..."
                   className="w-full pl-10 pr-12 py-2.5 bg-slate-50 dark:bg-slate-800 border-alpha rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-white"
                   value={search}
-                  onChange={e => setSearch(e.target.value)}
+                  onChange={e => handleSearchChange(e.target.value)}
                 />
               </div>
               <span className="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl tabular-nums shrink-0">
@@ -319,7 +319,7 @@ export function GlossaryTab({
                 placeholder="Search terms..."
                 className="w-full pl-10 pr-12 py-2.5 bg-slate-50 dark:bg-slate-800 border-alpha rounded-xl text-sm lg:text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-white"
                 value={search}
-                onChange={e => setSearch(e.target.value)}
+                onChange={e => handleSearchChange(e.target.value)}
               />
               {search ? (
                 <button
@@ -407,11 +407,19 @@ export function GlossaryTab({
                               {item.cat}
                             </span>
                           )}
-                          {item.full && !item.term.includes(' ') && (
+                          {item.full && !item.term.includes(' ') ? (
                             <span className={`text-xs truncate ${isSelected ? 'text-white/85' : 'text-slate-400'}`}>
                               {item.full}
                             </span>
-                          )}
+                          ) : search.trim() && item.desc ? (
+                            <span className={`text-xs truncate ${isSelected ? 'text-white/85' : 'text-slate-400'}`}>
+                              {item.desc}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : search.trim() && item.desc ? (
+                        <div className={`text-xs truncate mt-1 ${isSelected ? 'text-white/85' : 'text-slate-400'}`}>
+                          {item.desc}
                         </div>
                       ) : null}
                     </div>

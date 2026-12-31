@@ -413,7 +413,7 @@ namespace mobile_backend.Data
                     new() { Term = "Revenue-Cap Adjustment", FullName = "", Description = "An annual adjustment to ensure that a Revenue-Cap RBE complies with its Revenue-Cap.", Formula = "", Category = "IBR Framework" },
                     new() { Term = "Revenue-Cap RBE", FullName = "", Description = "An RBE regulated under a Revenue-Cap.", Formula = "", Category = "IBR Framework" },
                     new() { Term = "Revenue Requirement Model", FullName = "", Description = "The approved calculation model to calculate the required revenue for the RBEs.", Formula = "", Category = "IBR Framework" },
-                    new() { Term = "SESB Generation", FullName = "", Description = "SESB's wholly owned generation plants in which Single Buyer enters into SLAs or non-SLAs.", Formula = "", Category = "IBR Framework" },
+                    new() { Term = "SE Generation", FullName = "", Description = "SE's wholly owned generation plants in which Single Buyer enters into SLAs or non-SLAs.", Formula = "", Category = "IBR Framework" },
                     new() { Term = "Single Buyer", FullName = "SBO", Description = "The RBE responsible for managing the procurement of electricity and related services.", Formula = "", Category = "IBR Framework" },
                     new() { Term = "Single Buyer Generation", FullName = "", Description = "The costs of the Single Buyer related to power purchases.", Formula = "", Category = "IBR Framework" },
                     new() { Term = "SLA", FullName = "Service Level Agreement", Description = "Contract specifying the level of service expected from a service provider.", Formula = "", Category = "IBR Framework" },

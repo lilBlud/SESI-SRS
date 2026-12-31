@@ -43,15 +43,15 @@ export function QuizIdleView({
         </div>
 
         {/* Right: Compact Streak Card */}
-        <div className={`rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 shrink-0 md:min-w-[280px] md:max-w-xs ${streak > 0 ? 'bg-orange-50 dark:bg-orange-950/20 border border-orange-200/80 dark:border-orange-800/80' : 'bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80'}`}>
-          <div className="text-2xl sm:text-3xl shrink-0">{streak > 0 ? '🔥' : '💤'}</div>
+        <div className={`px-4 py-2.5 rounded-2xl inline-flex items-center gap-2.5 shrink-0 self-start md:self-auto ${streak > 0 ? 'bg-orange-50 dark:bg-orange-950/20 border border-orange-200/80 dark:border-orange-800/80' : 'bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80'}`}>
+          <div className="text-xl sm:text-2xl shrink-0">{streak > 0 ? '🔥' : '💤'}</div>
           <div className="min-w-0">
-            <div className="font-extrabold text-[13.5px] sm:text-[14.5px] tracking-tight text-slate-900 dark:text-white truncate">
+            <div className="font-extrabold text-[13.5px] sm:text-[14.5px] tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
               {streak > 0 ? `${streak}-Day Streak!` : 'No Streak Yet'}
             </div>
           </div>
           {streak >= 7 && (
-            <div className="animate-scaleIn ml-auto text-[10.5px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-bold shrink-0">
+            <div className="animate-scaleIn text-[10.5px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-bold shrink-0">
               🏆 Week!
             </div>
           )}

@@ -93,14 +93,9 @@ export function GlossaryTermDetailCard({
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className={`text-xs lg:text-[13px] font-bold uppercase tracking-wider px-3 py-1 rounded-lg ${clr.bg} ${clr.text} border ${clr.border}`}>
+              <span className={`text-xs lg:text-[13px] font-bold uppercase tracking-wider px-3 py-1 rounded-lg whitespace-nowrap ${clr.bg} ${clr.text} border ${clr.border}`}>
                 {catMeta.emoji} {norm.cat}
               </span>
-              {isPerfCard && (
-                <span className="text-xs lg:text-[13px] font-bold px-3 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/50 dark:border-emerald-700/50 flex items-center gap-1.5">
-                  📈 Corporate Performance Metric
-                </span>
-              )}
             </div>
             <h1 className="text-3xl lg:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
               {norm.term}

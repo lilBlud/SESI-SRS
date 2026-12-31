@@ -132,16 +132,7 @@ export function FutureGenMapModal({ isOpen, onClose, isDark = false, user = null
             <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 pb-3 pt-[max(env(safe-area-inset-top),14px)] shadow-xs z-20 relative shrink-0 antialiased">
               <div className="max-w-6xl mx-auto flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-90 flex items-center justify-center text-slate-700 dark:text-slate-300 transition-all duration-150 shrink-0 border border-slate-200/60 dark:border-slate-700/60"
-                    aria-label="Back to Dictionary"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.3" d="M15 19l-7-7 7-7" />
-                    </svg>
-                  </button>
+                  <div className="w-10 shrink-0" aria-hidden="true" />
 
                   <div className="flex-1 text-center min-w-0">
                     <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight truncate">

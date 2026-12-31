@@ -10,6 +10,7 @@ import {
   VISIT_COOLDOWN_MS,
 } from '../hooks/useVisitorTracking';
 import { fetchEdgeJson } from '../services/edgePublicClient';
+import { searchGlossaryTerms } from '../domain/glossaryModel';
 
 function createMemoryStorage() {
   const map = new Map();
@@ -105,5 +106,28 @@ describe('edgePublicClient', () => {
     expect(await fetchEdgeJson('/api/public/ok')).toEqual([{ id: 1 }]);
     expect(await fetchEdgeJson('/api/public/fail')).toBeNull();
     expect(await fetchEdgeJson('/api/public/throw')).toBeNull();
+  });
+});
+
+describe('searchGlossaryTerms', () => {
+  const sample = [
+    { id: 1, term: 'SAIDI', full: 'System Average Interruption Duration Index', desc: 'Average outage duration per customer', cat: 'Corporate Performance', formula: 'Total customer minutes / total customers' },
+    { id: 2, term: 'SE Generation', full: '', desc: "SE's wholly owned generation plants under SLAs.", cat: 'IBR Framework', formula: '' },
+    { id: 3, term: 'Customer Minutes', full: '', desc: 'Used in reliability tracking for power outages.', cat: 'Corporate Performance', formula: '' },
+  ];
+
+  it('matches multi-word queries across description and ranks exact/title matches first', () => {
+    const out = searchGlossaryTerms(sample, { query: 'outage duration' });
+    expect(out.map(t => t.term)).toEqual(['SAIDI']);
+
+    const ranked = searchGlossaryTerms(sample, { query: 'customer' });
+    expect(ranked[0].term).toBe('Customer Minutes');
+    expect(ranked.map(t => t.term)).toContain('SAIDI');
+  });
+
+  it('matches words inside formulas and respects category filter', () => {
+    expect(searchGlossaryTerms(sample, { query: 'minutes' }).map(t => t.term)).toEqual(['Customer Minutes', 'SAIDI']);
+    expect(searchGlossaryTerms(sample, { query: 'generation', category: 'IBR Framework' }).map(t => t.term)).toEqual(['SE Generation']);
+    expect(searchGlossaryTerms(sample, { query: 'generation', category: 'ESG' })).toEqual([]);
   });
 });

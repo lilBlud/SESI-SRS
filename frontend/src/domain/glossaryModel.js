@@ -147,3 +147,60 @@ export function filterPosters(posts = [], { category = 'All', division = 'All', 
     return sort === 'oldest' ? -diff : diff;
   });
 }
+
+/**
+ * Search glossary terms by category and space-separated words across all text fields,
+ * ranking exact/title matches ahead of description/formula matches.
+ */
+export function searchGlossaryTerms(glossary = [], { query = '', category = 'All' } = {}) {
+  const qLower = String(query || '').trim().toLowerCase();
+  const tokens = qLower.split(/\s+/).filter(Boolean);
+  const filterByCat = Boolean(category && category !== 'All');
+
+  const matches = [];
+  for (const item of glossary || []) {
+    if (!item) continue;
+    const itemCat = item.cat || item.category || 'General';
+    if (filterByCat && itemCat !== category) continue;
+
+    const termText = String(item.term ?? item.Term ?? '').toLowerCase();
+    const fullText = String(item.full ?? item.fullName ?? item.FullName ?? '').toLowerCase();
+    const descText = String(item.desc ?? item.description ?? item.Description ?? '').toLowerCase();
+    const formulaText = String(item.formula ?? item.Formula ?? '').toLowerCase();
+    const notationsText = String(item.formulaNotations ?? item.FormulaNotations ?? '').toLowerCase();
+    const meaningsText = String(item.formulaTermMeanings ?? item.FormulaTermMeanings ?? '').toLowerCase();
+
+    if (tokens.length === 0) {
+      matches.push({ item, score: 0 });
+      continue;
+    }
+
+    const titleAndFull = `${termText} ${fullText}`;
+    const haystack = `${titleAndFull} ${descText} ${itemCat.toLowerCase()} ${formulaText} ${notationsText} ${meaningsText}`;
+    if (!tokens.every(tok => haystack.includes(tok))) continue;
+
+    let score = 4;
+    if (termText === qLower) {
+      score = 0;
+    } else if (termText.startsWith(qLower)) {
+      score = 1;
+    } else if (tokens.every(tok => termText.includes(tok))) {
+      score = 2;
+    } else if (tokens.every(tok => titleAndFull.includes(tok))) {
+      score = 3;
+    }
+
+    matches.push({ item, score });
+  }
+
+  if (tokens.length === 0) {
+    return matches.map(m => m.item);
+  }
+
+  return matches
+    .sort((a, b) => {
+      if (a.score !== b.score) return a.score - b.score;
+      return String(a.item.term ?? a.item.Term ?? '').localeCompare(String(b.item.term ?? b.item.Term ?? ''));
+    })
+    .map(m => m.item);
+}

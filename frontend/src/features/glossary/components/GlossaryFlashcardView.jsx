@@ -149,9 +149,6 @@ export function GlossaryFlashcardView({
                   }}
                 >
                   <div className={`relative w-full h-full overflow-hidden rounded-3xl flex flex-col items-center justify-center ${clr.bg} p-6 lg:p-10 shadow-lg border border-slate-200 dark:border-slate-700`}>
-                    <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-                      <div className={`flashcard-aurora-1 absolute -top-12 -left-12 w-48 h-48 rounded-full blur-2xl opacity-35 dark:opacity-25 ${clr.pill}`} />
-                    </div>
                     <span className="relative z-10 inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-4 bg-white/70 dark:bg-slate-800/70 backdrop-blur-xs px-3 py-1 rounded-full border border-slate-200/70 dark:border-slate-700/60">
                       <span className="sm:hidden">Tap to flip • Swipe for next</span>
                       <span className="hidden sm:inline-flex items-center gap-1.5">
@@ -177,13 +174,15 @@ export function GlossaryFlashcardView({
                   }}
                 >
                   <div className={`relative w-full h-full overflow-hidden rounded-3xl flex flex-col items-center justify-between ${clr.bg} p-5 lg:p-8 text-center border border-slate-200 dark:border-slate-700 shadow-lg`}>
-                    {/* Original 3-Orb Aurora Mesh Glow + Looping Sweeping Light Sheen */}
-                    <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-3xl" aria-hidden="true">
-                      <div className={`flashcard-aurora-1 absolute -top-10 -left-10 w-44 h-44 rounded-full blur-xl opacity-45 dark:opacity-35 ${clr.pill}`} />
-                      <div className="flashcard-aurora-2 absolute -bottom-10 -right-10 w-48 h-48 rounded-full blur-xl opacity-40 dark:opacity-30 bg-cyan-400 dark:bg-cyan-500" />
-                      <div className="flashcard-aurora-3 absolute top-1/4 left-1/3 w-36 h-36 rounded-full blur-lg opacity-35 dark:opacity-25 bg-fuchsia-400 dark:bg-emerald-500" />
-                      <div className="flashcard-aurora-sheen absolute inset-y-0 -left-20 w-36 bg-gradient-to-r from-transparent via-white/35 dark:via-white/20 to-transparent pointer-events-none" />
-                    </div>
+                    {/* Original 3-Orb Aurora Mesh Glow + Looping Sweeping Light Sheen (only when flipped) */}
+                    {flipped && (
+                      <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-3xl" aria-hidden="true">
+                        <div className={`flashcard-aurora-1 absolute -top-10 -left-10 w-44 h-44 rounded-full blur-xl opacity-45 dark:opacity-35 ${clr.pill}`} />
+                        <div className="flashcard-aurora-2 absolute -bottom-10 -right-10 w-48 h-48 rounded-full blur-xl opacity-40 dark:opacity-30 bg-cyan-400 dark:bg-cyan-500" />
+                        <div className="flashcard-aurora-3 absolute top-1/4 left-1/3 w-36 h-36 rounded-full blur-lg opacity-35 dark:opacity-25 bg-fuchsia-400 dark:bg-emerald-500" />
+                        <div className="flashcard-aurora-sheen absolute inset-y-0 -left-20 w-36 bg-gradient-to-r from-transparent via-white/35 dark:via-white/20 to-transparent pointer-events-none" />
+                      </div>
+                    )}
 
                     {/* Back Content Container */}
                     <div className="relative z-10 w-full flex-1 flex flex-col items-center justify-center overflow-y-auto px-3 py-1 text-center">
