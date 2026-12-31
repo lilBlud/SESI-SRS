@@ -206,20 +206,20 @@ export default function LoginPage({ onLogin }) {
         className="fixed inset-0 lg:absolute overflow-hidden pointer-events-none select-none"
       >
         <img
-          src="/assets/login-hero-light.jpg"
+          src="/assets/login-hero-light-hd.jpg"
           alt=""
           decoding="async"
-          className="login-hero-bg-layer absolute inset-0 w-full h-full object-cover object-right lg:object-[72%_52%]"
+          className="login-hero-bg-layer absolute inset-0 w-full h-full object-cover object-right"
           style={{
             opacity: isDark ? 0 : 1,
             transform: isDark ? 'scale(1.035)' : 'scale(1)',
           }}
         />
         <img
-          src="/assets/login-hero-dark.jpg"
+          src="/assets/login-hero-dark-hd.jpg"
           alt=""
           decoding="async"
-          className="login-hero-bg-layer absolute inset-0 w-full h-full object-cover object-right lg:object-[72%_52%]"
+          className="login-hero-bg-layer absolute inset-0 w-full h-full object-cover object-right"
           style={{
             opacity: isDark ? 1 : 0,
             transform: isDark ? 'scale(1)' : 'scale(1.035)',
