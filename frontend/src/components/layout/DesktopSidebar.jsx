@@ -205,7 +205,7 @@ export default function DesktopSidebar({
         <div
           className="pt-1 text-center text-[10px] font-medium text-slate-400 dark:text-slate-500 cursor-default"
         >
-          © 2026 Sabah Electricity
+          © 2026 Sabah Electricity • Beta Version
         </div>
       </div>
     </aside>
