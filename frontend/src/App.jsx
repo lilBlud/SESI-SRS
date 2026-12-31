@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { EASE_OUT_EXPO } from './utils/motionConfig';
 import { getGlossary, clearInfographicsCache } from './features/glossary/glossaryService';
@@ -20,12 +20,13 @@ import { usePullToRefresh } from './hooks/usePullToRefresh';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
 import { useHashTab } from './hooks/useHashTab';
 import { useAuth, useTheme } from './context';
+import { lazyWithRetry } from './utils/chunkRecovery';
 
-const LoginPage = lazy(() => import('./features/auth/LoginPage'));
-const GlossaryTab = lazy(() => import('./features/glossary/GlossaryTab').then(m => ({ default: m.GlossaryTab })));
-const QuizTab = lazy(() => import('./features/quiz/QuizTab').then(m => ({ default: m.QuizTab })));
-const ProfileTab = lazy(() => import('./features/profile/ProfileTab').then(m => ({ default: m.ProfileTab })));
-const AdminTab = lazy(() => import('./features/admin/AdminTab'));
+const LoginPage = lazyWithRetry(() => import('./features/auth/LoginPage'));
+const GlossaryTab = lazyWithRetry(() => import('./features/glossary/GlossaryTab').then(m => ({ default: m.GlossaryTab })));
+const QuizTab = lazyWithRetry(() => import('./features/quiz/QuizTab').then(m => ({ default: m.QuizTab })));
+const ProfileTab = lazyWithRetry(() => import('./features/profile/ProfileTab').then(m => ({ default: m.ProfileTab })));
+const AdminTab = lazyWithRetry(() => import('./features/admin/AdminTab'));
 
 function App() {
   const { user, handleUpdateUser, login, logout } = useAuth();

@@ -19,9 +19,22 @@ export class ErrorBoundary extends React.Component {
     window.location.reload();
   };
 
-  handleResetAndReload = () => {
+  handleResetAndReload = async () => {
     try {
       localStorage.removeItem('sesi_glossary_cache');
+      localStorage.removeItem('sesi_infographics_cache');
+    } catch {}
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
+    } catch {}
+    try {
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map((reg) => reg.unregister()));
+      }
     } catch {}
     window.location.reload();
   };

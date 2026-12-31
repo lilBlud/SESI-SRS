@@ -23,6 +23,8 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
+        globPatterns: ['**/*.{js,css}'],
+        navigateFallback: null,
         globIgnores: [
           '**/vendor-charts*.js',
           '**/AdminTab*.js',
@@ -31,9 +33,20 @@ export default defineConfig({
           '**/QuizTab*.js',
           '**/ProfileTab*.js',
           '**/GlossaryTab*.js',
-          '**/LoginPage*.js',
           '**/FullLeaderboardModal*.js',
           '**/ImageViewerModal*.js'
+        ],
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'sesi-pages-v1',
+              networkTimeoutSeconds: 4,
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 5 }
+            }
+          }
         ]
       },
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
