@@ -6,7 +6,6 @@ import { DEMO_USER } from '../../utils/rbac';
 import { EASE_OUT_EXPO, ERROR_SHAKE } from '../../utils/motionConfig';
 import { SlidingPill } from '../../components/ui';
 import { useTheme } from '../../context';
-import SabahGridBlueprintBg from './SabahGridBlueprintBg';
 
 const LAST_IDENTIFIER_KEY = 'sesi_last_identifier';
 
@@ -198,22 +197,41 @@ export default function LoginPage({ onLogin }) {
   return (
     <div
       className={`login-theme-surface relative min-h-[100dvh] lg:h-[100dvh] w-full overflow-x-hidden lg:overflow-hidden flex flex-col justify-between font-sans selection:bg-emerald-500/20 selection:text-emerald-900 dark:selection:text-emerald-200 ${
-        isDark ? 'bg-[#070d16] text-white' : 'bg-[#f3f8f6] text-slate-900'
+        isDark ? 'bg-[#080d16] text-white' : 'bg-[#f4f8f7] text-slate-900'
       }`}
     >
-      {/* ─── Live Animated Sabah 275 kV Grid Blueprint Backdrop ─── */}
+      {/* ─── Full-Bleed Pair A 3D Sabah Relief & Grid Backdrop ─── */}
       <div
         aria-hidden="true"
         className="fixed inset-0 lg:absolute overflow-hidden pointer-events-none select-none"
       >
-        <SabahGridBlueprintBg isDark={isDark} />
+        <img
+          src="/assets/login-hero-light.jpg"
+          alt=""
+          decoding="async"
+          className="login-hero-bg-layer absolute inset-0 w-full h-full object-cover object-right lg:object-[72%_52%]"
+          style={{
+            opacity: isDark ? 0 : 1,
+            transform: isDark ? 'scale(1.035)' : 'scale(1)',
+          }}
+        />
+        <img
+          src="/assets/login-hero-dark.jpg"
+          alt=""
+          decoding="async"
+          className="login-hero-bg-layer absolute inset-0 w-full h-full object-cover object-right lg:object-[72%_52%]"
+          style={{
+            opacity: isDark ? 1 : 0,
+            transform: isDark ? 'scale(1)' : 'scale(1.035)',
+          }}
+        />
         {/* Light Mode Readability Scrim */}
         <div
           className="login-hero-bg-layer absolute inset-0 pointer-events-none"
           style={{
             opacity: isDark ? 0 : 1,
             background:
-              'radial-gradient(ellipse 68% 86% at 16% 50%, rgba(243,248,246,0.90) 0%, rgba(243,248,246,0.52) 44%, rgba(243,248,246,0.0) 100%)',
+              'radial-gradient(ellipse 78% 92% at 18% 50%, rgba(248,250,252,0.92) 0%, rgba(248,250,252,0.72) 48%, rgba(248,250,252,0.16) 100%)',
           }}
         />
         {/* Dark Mode Readability Scrim */}
@@ -222,7 +240,7 @@ export default function LoginPage({ onLogin }) {
           style={{
             opacity: isDark ? 1 : 0,
             background:
-              'radial-gradient(ellipse 68% 86% at 16% 50%, rgba(7,13,22,0.90) 0%, rgba(7,13,22,0.52) 44%, rgba(7,13,22,0.0) 100%)',
+              'radial-gradient(ellipse 78% 92% at 18% 50%, rgba(8,13,22,0.92) 0%, rgba(8,13,22,0.68) 50%, rgba(8,13,22,0.20) 100%)',
           }}
         />
       </div>
