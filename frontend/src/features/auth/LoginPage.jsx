@@ -212,17 +212,15 @@ export default function LoginPage({ onLogin }) {
           className="login-hero-bg-layer absolute inset-0 w-full h-full object-cover object-right"
           style={{
             opacity: isDark ? 0 : 1,
-            transform: isDark ? 'scale(1.035)' : 'scale(1)',
           }}
         />
         <img
-          src="/assets/login-hero-dark-hd.jpg"
+          src="/assets/login-hero-dark-hd-v2.jpg"
           alt=""
           decoding="async"
           className="login-hero-bg-layer absolute inset-0 w-full h-full object-cover object-right"
           style={{
             opacity: isDark ? 1 : 0,
-            transform: isDark ? 'scale(1)' : 'scale(1.035)',
           }}
         />
         {/* Light Mode Readability Scrim */}
