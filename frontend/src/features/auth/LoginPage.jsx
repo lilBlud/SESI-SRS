@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { loginDirect, signupDirect } from '../../utils/supabaseClient';
 import { API_BASE, IS_LOCAL_SSMS, getGateToken } from '../../services/apiConfig';
@@ -6,6 +6,8 @@ import { DEMO_USER } from '../../utils/rbac';
 import { EASE_OUT_EXPO, ERROR_SHAKE } from '../../utils/motionConfig';
 import { SlidingPill } from '../../components/ui';
 import { useTheme } from '../../context';
+
+const ThreeSabahTerrainBg = lazy(() => import('./ThreeSabahTerrainBg'));
 
 const LAST_IDENTIFIER_KEY = 'sesi_last_identifier';
 
@@ -200,38 +202,21 @@ export default function LoginPage({ onLogin }) {
         isDark ? 'bg-[#080d16] text-white' : 'bg-[#f4f8f7] text-slate-900'
       }`}
     >
-      {/* ─── Full-Bleed Pair A 3D Sabah Relief & Grid Backdrop ─── */}
+      {/* ─── Full-Bleed Three.js 3D Sabah Topographic Terrain Backdrop ─── */}
       <div
         aria-hidden="true"
         className="fixed inset-0 lg:absolute overflow-hidden pointer-events-none select-none"
       >
-        <img
-          src="/assets/login-hero-light.jpg"
-          alt=""
-          decoding="async"
-          className="login-hero-bg-layer absolute inset-0 w-full h-full object-cover object-right lg:object-[72%_52%]"
-          style={{
-            opacity: isDark ? 0 : 1,
-            transform: isDark ? 'scale(1.035)' : 'scale(1)',
-          }}
-        />
-        <img
-          src="/assets/login-hero-dark.jpg"
-          alt=""
-          decoding="async"
-          className="login-hero-bg-layer absolute inset-0 w-full h-full object-cover object-right lg:object-[72%_52%]"
-          style={{
-            opacity: isDark ? 1 : 0,
-            transform: isDark ? 'scale(1)' : 'scale(1.035)',
-          }}
-        />
+        <Suspense fallback={null}>
+          <ThreeSabahTerrainBg isDark={isDark} />
+        </Suspense>
         {/* Light Mode Readability Scrim */}
         <div
           className="login-hero-bg-layer absolute inset-0 pointer-events-none"
           style={{
             opacity: isDark ? 0 : 1,
             background:
-              'radial-gradient(ellipse 78% 92% at 18% 50%, rgba(248,250,252,0.92) 0%, rgba(248,250,252,0.72) 48%, rgba(248,250,252,0.16) 100%)',
+              'radial-gradient(ellipse 74% 88% at 18% 50%, rgba(244,248,247,0.84) 0%, rgba(244,248,247,0.52) 44%, rgba(244,248,247,0.0) 100%)',
           }}
         />
         {/* Dark Mode Readability Scrim */}
@@ -240,7 +225,7 @@ export default function LoginPage({ onLogin }) {
           style={{
             opacity: isDark ? 1 : 0,
             background:
-              'radial-gradient(ellipse 78% 92% at 18% 50%, rgba(8,13,22,0.92) 0%, rgba(8,13,22,0.68) 50%, rgba(8,13,22,0.20) 100%)',
+              'radial-gradient(ellipse 74% 88% at 18% 50%, rgba(8,13,22,0.82) 0%, rgba(8,13,22,0.48) 46%, rgba(8,13,22,0.0) 100%)',
           }}
         />
       </div>

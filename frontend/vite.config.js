@@ -33,7 +33,9 @@ export default defineConfig({
           '**/GlossaryTab*.js',
           '**/LoginPage*.js',
           '**/FullLeaderboardModal*.js',
-          '**/ImageViewerModal*.js'
+          '**/ImageViewerModal*.js',
+          '**/vendor-three*.js',
+          '**/ThreeSabahTerrainBg*.js'
         ]
       },
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
@@ -58,6 +60,9 @@ export default defineConfig({
           }
           if (normId.includes('/node_modules/motion/') || normId.includes('/node_modules/framer-motion/')) {
             return 'vendor-motion';
+          }
+          if (normId.includes('/node_modules/three/')) {
+            return 'vendor-three';
           }
         }
       }
