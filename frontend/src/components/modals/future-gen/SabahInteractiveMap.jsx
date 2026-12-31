@@ -342,6 +342,15 @@ export function SabahInteractiveMap({
                 className="cursor-pointer group"
                 onClick={(e) => {
                   e.stopPropagation();
+                  const isSamePin =
+                    selectedProjectId === pin.id &&
+                    (!focusedPin ||
+                      (focusedPin.id === pin.id && focusedPin.x === pin.x && focusedPin.y === pin.y));
+                  if (isSamePin) {
+                    setFocusedPin(null);
+                    onSelectProject(null);
+                    return;
+                  }
                   setFocusedPin({ id: pin.id, x: pin.x, y: pin.y });
                   onSelectProject(pin.id);
                 }}
