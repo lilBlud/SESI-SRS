@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { dataUrlToBlob, formatStaffWatermark } from '../utils/imageUtils';
+import { dataUrlToBlob, formatStaffWatermark, formatUserIdWatermark } from '../utils/imageUtils';
 
 const mockRpc = vi.fn();
 const mockFrom = vi.fn();
@@ -34,6 +34,13 @@ describe('imageUtils', () => {
     expect(formatStaffWatermark({ staffId: '90004128', email: 'a@sesb.com.my' })).toBe('90004128 • SE Internal');
     expect(formatStaffWatermark({ email: 'a@sesb.com.my' })).toBe('a@sesb.com.my • SE Internal');
     expect(formatStaffWatermark(null)).toBe('SE Staff • SE Internal');
+  });
+
+  it('formats PDF user ID watermark without the SE Internal suffix', () => {
+    expect(formatUserIdWatermark({ staffId: '90004128', email: 'a@sesb.com.my', fullName: 'Ali' })).toBe('90004128');
+    expect(formatUserIdWatermark({ email: 'a@sesb.com.my', fullName: 'Ali' })).toBe('a@sesb.com.my');
+    expect(formatUserIdWatermark({ fullName: 'Ali' })).toBe('Ali');
+    expect(formatUserIdWatermark(null)).toBe('SE Staff');
   });
 });
 

@@ -71,9 +71,12 @@ function drawTiledWatermark(ctx, width, height, watermarkText) {
   ctx.restore();
 }
 
+export function formatUserIdWatermark(user) {
+  return String(user?.staffId || user?.email || user?.fullName || 'SE Staff').trim();
+}
+
 export function formatStaffWatermark(user) {
-  const id = (user?.staffId || user?.email || user?.fullName || 'SE Staff').trim();
-  return `${id} • SE Internal`;
+  return `${formatUserIdWatermark(user)} • SE Internal`;
 }
 
 /**

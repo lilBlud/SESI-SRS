@@ -6,7 +6,7 @@ import { SlidingPill, HighlightText } from '../../components/ui';
 import { recordUserActivity } from '../../services/userService';
 import { normalizeGlossaryTerm, searchGlossaryTerms } from '../../domain/glossaryModel';
 import { exportSingleTermToPdf } from '../../utils/pdfExport';
-import { formatStaffWatermark } from '../../utils/imageUtils';
+import { formatUserIdWatermark } from '../../utils/imageUtils';
 import { FutureGenMapModal } from '../../components/modals';
 import {
   GlossaryCategoryBar,
@@ -101,7 +101,7 @@ export function GlossaryTab({
   }, [triggerActivityRecord]);
 
   const activeFlashcard = filtered[Math.min(flashcardIdx, Math.max(0, filtered.length - 1))];
-  const watermarkText = useMemo(() => formatStaffWatermark(user), [user]);
+  const watermarkText = useMemo(() => formatUserIdWatermark(user), [user]);
   const handleExportPdf = useCallback((item, meta) => {
     exportSingleTermToPdf(item, meta || getCatMeta(item?.cat), {
       watermarkText,

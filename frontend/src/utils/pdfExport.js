@@ -162,14 +162,6 @@ function buildWatermarkStyle(watermarkText) {
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    .pdf-watermark {
-      margin-top: 12px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #94a3b8;
-    }
   `;
 }
 
@@ -289,7 +281,6 @@ export function exportBookmarksToPdf(bookmarks = [], options = {}) {
   pdfWin.document.write(`
     <div style="margin-top:48px; text-align:center; font-size:12px; color:#94a3b8; border-top:1px solid #e2e8f0; padding-top:20px;">
       SESI INSIGHT • Sabah Electricity Supply Industry • ONE GRID. ONE TEAM. ONE SE
-      ${watermarkText ? `<div class="pdf-watermark">${escapeHtml(watermarkText)}</div>` : ''}
     </div>
   </body></html>`);
 
@@ -355,7 +346,6 @@ export function exportSingleTermToPdf(activeBookmark, catMeta, options = {}) {
   ${safeMeaningsHtml ? `<div class="section-label">Term Meanings</div><div class="meanings">${safeMeaningsHtml}</div>` : ''}
   <div class="footer">
     SESI INSIGHT Dictionary • Sabah Electricity Supply Industry • ${escapeHtml(new Date().toLocaleDateString())}
-    ${watermarkText ? `<div class="pdf-watermark">${escapeHtml(watermarkText)}</div>` : ''}
   </div>
 </body>
 </html>`);

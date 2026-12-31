@@ -7,7 +7,7 @@ import { ImageViewerModal } from '../../../components/modals';
 import { exportBookmarksToPdf, exportSingleTermToPdf } from '../../../utils/pdfExport';
 import { unpackPosterImages } from '../../../domain/glossaryModel';
 import { MODAL_BACKDROP, MODAL_DIALOG, getScrollBehavior } from '../../../utils/motionConfig';
-import { formatStaffWatermark } from '../../../utils/imageUtils';
+import { formatStaffWatermark, formatUserIdWatermark } from '../../../utils/imageUtils';
 import { GlossaryTermDetailCard } from '../../glossary/components';
 
 function getBookmarkYear(bm) {
@@ -20,6 +20,7 @@ function getBookmarkYear(bm) {
 
 export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab, user }) {
   const watermarkText = formatStaffWatermark(user);
+  const pdfWatermarkText = formatUserIdWatermark(user);
   const [activeBookmark, setActiveBookmark] = useState(null);
   const [selectedYear, setSelectedYear] = useState('All');
   const [imgViewerIdx, setImgViewerIdx] = useState(null);
@@ -95,7 +96,7 @@ export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab,
               <button
                 type="button"
                 onClick={() => exportBookmarksToPdf(visibleBookmarks, {
-                  watermarkText,
+                  watermarkText: pdfWatermarkText,
                   headingLabel: activeYearFilter === 'All'
                     ? 'Saved Bookmarks Archive'
                     : `Saved Bookmarks (${activeYearFilter})`,
@@ -347,7 +348,7 @@ export function BookmarksSection({ bookmarks = [], toggleBookmark, setActiveTab,
                       <GlossaryTermDetailCard
                         item={activeBookmark}
                         variant="compact"
-                        onExportPdf={(item, meta) => exportSingleTermToPdf(item, meta, { watermarkText })}
+                        onExportPdf={(item, meta) => exportSingleTermToPdf(item, meta, { watermarkText: pdfWatermarkText })}
                       />
                     </div>
                   </div>

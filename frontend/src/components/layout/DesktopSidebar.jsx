@@ -24,11 +24,11 @@ export default function DesktopSidebar({
   const division = user?.division || 'Information & Digital';
 
   return (
-    <aside className="hidden lg:flex flex-col justify-between w-72 xl:w-80 shrink-0 h-dvh sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 surface-depth-1 backdrop-blur-xl border-r border-alpha transition-colors select-none">
+    <aside className="hidden lg:flex flex-col justify-between w-60 shrink-0 h-dvh sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 surface-depth-1 backdrop-blur-xl border-r border-alpha transition-colors select-none">
       {/* ─── Top Brand & Logo ─── */}
-      <div className="px-5 py-6">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center bg-white dark:bg-white/95 border-alpha shadow-xs p-1 shrink-0">
+      <div className="px-3.5 py-5">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center bg-white dark:bg-white/95 border-alpha shadow-xs p-1 shrink-0">
             <img
               src="/assets/logo.png"
               alt="SESB Logo"
@@ -36,17 +36,17 @@ export default function DesktopSidebar({
             />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-lg lg:text-xl font-black tracking-tight leading-none text-emerald-600 dark:text-emerald-400">
+            <span className="text-[16px] font-black tracking-tight leading-none text-emerald-600 dark:text-emerald-400">
               SESI INSIGHT
             </span>
-            <span className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-1 leading-tight">
               Sabah Electricity Supply Industry
             </span>
           </div>
         </div>
 
         {/* ─── Navigation Links ─── */}
-        <nav className="mt-6 space-y-1.5" aria-label="Desktop navigation">
+        <nav className="mt-5 space-y-1" aria-label="Desktop navigation">
           {tabs.map(({ id, label, Icon }) => {
             const isActive = activeTab === id;
             return (
@@ -54,7 +54,7 @@ export default function DesktopSidebar({
                 key={id}
                 onClick={() => setActiveTab(id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm lg:text-[14px] font-bold transition-colors duration-150 active:scale-[0.98] text-left group ${
+                className={`relative w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-bold transition-colors duration-150 active:scale-[0.98] text-left group ${
                   isActive
                     ? 'text-white'
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'
@@ -63,7 +63,7 @@ export default function DesktopSidebar({
                 {isActive && (
                   <SlidingPill
                     layoutId="desktop-sidebar-pill"
-                    className="rounded-2xl bg-emerald-500 shadow-md shadow-emerald-500/25"
+                    className="rounded-xl bg-emerald-500 shadow-md shadow-emerald-500/25"
                   />
                 )}
                 <div className={`relative z-10 shrink-0 transition-transform duration-150 group-hover:scale-105 ${isActive ? 'text-white' : 'text-slate-400 dark:text-slate-500 group-hover:text-emerald-500'}`}>
@@ -85,13 +85,13 @@ export default function DesktopSidebar({
           {/* Admin Control Panel Tab (Admins Only) */}
           {user?.role === 'Admin' && (
             <div className="pt-2">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3.5 mb-2">
+              <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mb-1.5">
                 Administration
               </div>
               <button
                 onClick={() => setActiveTab('admin')}
                 aria-current={activeTab === 'admin' ? 'page' : undefined}
-                className={`relative w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm lg:text-[14px] font-bold transition-colors duration-150 active:scale-[0.98] text-left group ${
+                className={`relative w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13.5px] font-bold transition-colors duration-150 active:scale-[0.98] text-left group ${
                   activeTab === 'admin'
                     ? 'text-white'
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'
@@ -100,7 +100,7 @@ export default function DesktopSidebar({
                 {activeTab === 'admin' && (
                   <SlidingPill
                     layoutId="desktop-sidebar-pill"
-                    className="rounded-2xl bg-emerald-600 shadow-md shadow-emerald-600/30"
+                    className="rounded-xl bg-emerald-600 shadow-md shadow-emerald-600/30"
                   />
                 )}
                 <div className={`relative z-10 shrink-0 transition-transform duration-150 group-hover:scale-105 ${activeTab === 'admin' ? 'text-white' : 'text-slate-400 dark:text-slate-500 group-hover:text-emerald-500'}`}>
@@ -119,10 +119,10 @@ export default function DesktopSidebar({
       </div>
 
       {/* ─── Bottom User Card & Theme Switcher ─── */}
-      <div className="p-4 border-t border-alpha space-y-3">
+      <div className="p-3.5 border-t border-alpha space-y-2.5">
         {/* User Profile Summary */}
-        <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 surface-depth-2 border-alpha">
-          <div className="w-10 h-10 rounded-[12px] overflow-hidden bg-gradient-brand-oklch text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs">
+        <div className="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50/90 dark:bg-slate-800/70 surface-depth-2 border-alpha">
+          <div className="w-9 h-9 rounded-[10px] overflow-hidden bg-gradient-brand-oklch text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs">
             {user?.profilePicture ? (
               <img src={user.profilePicture} alt={displayName} className="w-full h-full object-cover" />
             ) : (
@@ -130,10 +130,10 @@ export default function DesktopSidebar({
             )}
           </div>
           <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-sm lg:text-[15px] font-extrabold text-slate-800 dark:text-slate-100 truncate leading-tight">
+            <span className="text-[13.5px] font-extrabold text-slate-800 dark:text-slate-100 truncate leading-tight">
               {displayName}
             </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
               {division}
             </span>
           </div>
@@ -145,7 +145,7 @@ export default function DesktopSidebar({
           <div className="inline-flex items-center concentric-pill-group bg-slate-100 dark:bg-slate-800/80 surface-depth-2 border-alpha shadow-xs">
             <button
               onClick={() => isDark && toggleTheme()}
-              className={`relative flex items-center gap-1.5 px-2.5 py-1 concentric-pill-item text-xs font-bold transition-colors duration-150 ${
+              className={`relative flex items-center gap-1 px-2 py-1 concentric-pill-item text-[11px] font-bold transition-colors duration-150 ${
                 !isDark
                   ? 'text-amber-600'
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
@@ -167,7 +167,7 @@ export default function DesktopSidebar({
             </button>
             <button
               onClick={() => !isDark && toggleTheme()}
-              className={`relative flex items-center gap-1.5 px-2.5 py-1 concentric-pill-item text-xs font-bold transition-colors duration-150 ${
+              className={`relative flex items-center gap-1 px-2 py-1 concentric-pill-item text-[11px] font-bold transition-colors duration-150 ${
                 isDark
                   ? 'text-amber-300'
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
@@ -191,10 +191,10 @@ export default function DesktopSidebar({
           {/* Logout Button */}
           <button
             onClick={onLogout}
-            className="flex items-center gap-1.5 text-xs lg:text-[13px] font-bold text-rose-500 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-300 transition active:scale-95 px-2.5 py-1.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-transparent hover:border-rose-200/60 dark:hover:border-rose-900/40"
+            className="flex items-center gap-1 text-xs font-bold text-rose-500 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-300 transition active:scale-95 px-2 py-1.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-transparent hover:border-rose-200/60 dark:hover:border-rose-900/40"
             aria-label="Logout"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
             <span>Logout</span>
