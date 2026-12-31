@@ -7,6 +7,8 @@ import { EASE_OUT_EXPO, ERROR_SHAKE } from '../../utils/motionConfig';
 import { SlidingPill } from '../../components/ui';
 import { useTheme } from '../../context';
 
+const LAST_IDENTIFIER_KEY = 'sesi_last_identifier';
+
 const DIVISIONS = [
   'Chief Executive Officer (CEO) Office',
   'Single Buyer',
@@ -26,15 +28,33 @@ const DIVISIONS = [
   'Procurement'
 ];
 
+function readLastIdentifier() {
+  try {
+    return localStorage.getItem(LAST_IDENTIFIER_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function saveLastIdentifier(value) {
+  try {
+    const clean = String(value || '').trim();
+    if (clean) localStorage.setItem(LAST_IDENTIFIER_KEY, clean);
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
 export default function LoginPage({ onLogin }) {
   const { isDark, toggleTheme } = useTheme();
   const isCloudNormalAuth = !IS_LOCAL_SSMS;
   const [isSignUp, setIsSignUp] = useState(false);
+  const [signUpStep, setSignUpStep] = useState(1);
   const [fullName, setFullName] = useState('');
   const [preferredName, setPreferredName] = useState('');
   const [division, setDivision] = useState('');
   const [staffId, setStaffId] = useState('');
-  const [identifier, setIdentifier] = useState('');
+  const [identifier, setIdentifier] = useState(() => readLastIdentifier());
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,6 +64,12 @@ export default function LoginPage({ onLogin }) {
     if (targetDark !== isDark) {
       toggleTheme({ skipViewTransition: true });
     }
+  };
+
+  const handleModeSwitch = (nextIsSignUp) => {
+    setIsSignUp(nextIsSignUp);
+    setSignUpStep(1);
+    setErrorMsg('');
   };
 
   const handleDemoLogin = async () => {
@@ -82,23 +108,35 @@ export default function LoginPage({ onLogin }) {
     }
   };
 
+  const validateSignUpStepOne = (cleanId) => {
+    if (!fullName.trim()) {
+      return 'Please enter your full name.';
+    }
+    if (!cleanId || !cleanId.includes('@')) {
+      return 'Please enter a valid email address.';
+    }
+    if (password.length < 4) {
+      return 'Password must be at least 4 characters.';
+    }
+    return '';
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
     setErrorMsg('');
 
     const cleanId = identifier.trim();
+
     if (isCloudNormalAuth && isSignUp) {
-      if (!fullName.trim()) {
-        setErrorMsg('Please enter your full name.');
+      const stepErr = validateSignUpStepOne(cleanId);
+      if (stepErr) {
+        setErrorMsg(stepErr);
+        setSignUpStep(1);
         return;
       }
-      if (!cleanId || !cleanId.includes('@')) {
-        setErrorMsg('Please enter a valid email address.');
-        return;
-      }
-      if (password.length < 4) {
-        setErrorMsg('Password must be at least 4 characters.');
+      if (signUpStep === 1) {
+        setSignUpStep(2);
         return;
       }
     } else if (!cleanId || !password) {
@@ -121,6 +159,7 @@ export default function LoginPage({ onLogin }) {
           : await loginDirect(cleanId, password);
 
       if (loggedUser && onLogin) {
+        saveLastIdentifier(cleanId);
         onLogin(loggedUser);
       }
     } catch (error) {
@@ -149,6 +188,11 @@ export default function LoginPage({ onLogin }) {
 
   const hasError = Boolean(errorMsg);
   const errorDescId = hasError ? 'login-form-error' : undefined;
+  const isTwoStepSignUp = isCloudNormalAuth && isSignUp;
+  const submitLabel = isTwoStepSignUp
+    ? (signUpStep === 1 ? 'Continue' : 'Create Account & Enter SESI')
+    : 'Sign In';
+  const submittingLabel = isTwoStepSignUp ? 'Creating Account...' : 'Signing In...';
 
   return (
     <div
@@ -202,7 +246,7 @@ export default function LoginPage({ onLogin }) {
       </div>
 
       {/* ─── Top Brand Header Bar ─── */}
-      <header className="relative z-20 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-5 sm:pt-7 flex items-center justify-between gap-4 shrink-0">
+      <header className="relative z-20 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-4 sm:pt-7 flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <div
             className={`login-theme-surface w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white p-1.5 border flex items-center justify-center shrink-0 ${
@@ -276,11 +320,11 @@ export default function LoginPage({ onLogin }) {
       </header>
 
       {/* ─── Main Full-Bleed Stage ─── */}
-      <main className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-6 lg:py-4 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 xl:gap-16 items-center min-h-0">
+      <main className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-3 sm:py-6 lg:py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-7 lg:gap-12 xl:gap-16 items-center min-h-0">
         {/* Left Column: Open Editorial Typography + Hairline Index */}
         <section className="lg:col-span-7 flex flex-col justify-center">
           <h1
-            className={`login-theme-surface text-3xl sm:text-4xl lg:text-[46px] xl:text-[52px] font-black tracking-[-0.03em] leading-[1.08] [text-wrap:balance] max-w-[16ch] ${
+            className={`login-theme-surface text-2xl sm:text-4xl lg:text-[46px] xl:text-[52px] font-black tracking-[-0.03em] leading-[1.08] [text-wrap:balance] max-w-[16ch] ${
               isDark ? 'text-white' : 'text-slate-900'
             }`}
           >
@@ -290,7 +334,7 @@ export default function LoginPage({ onLogin }) {
             </span>
           </h1>
           <p
-            className={`login-theme-surface mt-3.5 sm:mt-5 text-sm sm:text-base lg:text-[17px] leading-[1.6] max-w-[46ch] ${
+            className={`login-theme-surface hidden sm:block mt-3.5 sm:mt-5 text-sm sm:text-base lg:text-[17px] leading-[1.6] max-w-[46ch] ${
               isDark ? 'text-slate-300' : 'text-slate-700'
             }`}
           >
@@ -368,21 +412,21 @@ export default function LoginPage({ onLogin }) {
         {/* Right Column: Precision Floating Frosted Sign-In Panel */}
         <section className="lg:col-span-5 flex justify-center lg:justify-end min-h-0">
           <div
-            className={`login-theme-surface w-full max-w-[430px] rounded-2xl border backdrop-blur-2xl p-6 sm:p-7 lg:max-h-[calc(100dvh-148px)] lg:overflow-y-auto scrollbar-hide ${
+            className={`login-theme-surface w-full max-w-[430px] rounded-2xl border backdrop-blur-2xl p-5 sm:p-7 lg:max-h-[calc(100dvh-148px)] lg:overflow-y-auto scrollbar-hide ${
               isDark
                 ? 'bg-[#0c1422]/82 border-white/12'
                 : 'bg-white/88 border-slate-900/10'
             }`}
           >
             {/* Panel Heading */}
-            <div className="flex items-start justify-between gap-3 mb-5">
+            <div className="flex items-start justify-between gap-3 mb-4 sm:mb-5">
               <div>
                 <h2
                   className={`login-theme-surface text-xl sm:text-[22px] font-black tracking-[-0.025em] leading-tight ${
                     isDark ? 'text-white' : 'text-slate-900'
                   }`}
                 >
-                  {isCloudNormalAuth && isSignUp ? 'Create Staff Profile' : 'Staff Sign In'}
+                  {isTwoStepSignUp ? 'Create Staff Profile' : 'Staff Sign In'}
                 </h2>
                 <p
                   className={`login-theme-surface text-xs sm:text-[12.5px] mt-1 leading-relaxed ${
@@ -414,7 +458,7 @@ export default function LoginPage({ onLogin }) {
               <div
                 role="tablist"
                 aria-label="Authentication mode"
-                className={`login-theme-surface flex p-1 rounded-xl mb-5 border ${
+                className={`login-theme-surface flex p-1 rounded-xl mb-4 sm:mb-5 border ${
                   isDark
                     ? 'bg-slate-950/60 border-white/10'
                     : 'bg-slate-100/90 border-slate-200/80'
@@ -424,7 +468,7 @@ export default function LoginPage({ onLogin }) {
                   type="button"
                   role="tab"
                   aria-selected={!isSignUp}
-                  onClick={() => { setIsSignUp(false); setErrorMsg(''); }}
+                  onClick={() => handleModeSwitch(false)}
                   className={`relative cursor-pointer flex-1 min-h-[40px] py-2 text-xs font-bold rounded-lg transition-colors duration-150 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${
                     !isSignUp
                       ? (isDark ? 'text-white' : 'text-slate-900')
@@ -443,7 +487,7 @@ export default function LoginPage({ onLogin }) {
                   type="button"
                   role="tab"
                   aria-selected={isSignUp}
-                  onClick={() => { setIsSignUp(true); setErrorMsg(''); }}
+                  onClick={() => handleModeSwitch(true)}
                   className={`relative cursor-pointer flex-1 min-h-[40px] py-2 text-xs font-bold rounded-lg transition-colors duration-150 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${
                     isSignUp
                       ? (isDark ? 'text-emerald-300' : 'text-emerald-700')
@@ -461,40 +505,102 @@ export default function LoginPage({ onLogin }) {
               </div>
             )}
 
+            {/* 2-Step Sign-Up Progress Bar */}
+            {isTwoStepSignUp && (
+              <div className="mb-4 space-y-1.5" aria-label={`Sign up step ${signUpStep} of 2`}>
+                <div className="flex items-center justify-between text-[11px] font-semibold">
+                  <span className={isDark ? 'text-emerald-300' : 'text-emerald-700'}>
+                    Step {signUpStep} of 2
+                  </span>
+                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>
+                    {signUpStep === 1 ? 'Account Details' : 'Staff Profile'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <span
+                    className={`h-1 rounded-full transition-colors duration-200 ${
+                      isDark ? 'bg-emerald-400' : 'bg-emerald-600'
+                    }`}
+                  />
+                  <span
+                    className={`h-1 rounded-full transition-colors duration-200 ${
+                      signUpStep === 2
+                        ? (isDark ? 'bg-emerald-400' : 'bg-emerald-600')
+                        : (isDark ? 'bg-white/12' : 'bg-slate-200')
+                    }`}
+                  />
+                </div>
+              </div>
+            )}
+
             {/* Auth Form */}
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate={false}>
-              <AnimatePresence initial={false}>
-                {isCloudNormalAuth && isSignUp && (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 sm:gap-4" noValidate={false}>
+              <AnimatePresence mode="wait" initial={false}>
+                {isTwoStepSignUp && signUpStep === 2 ? (
                   <m.div
-                    key="signup-fields"
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4, transition: { duration: 0.14, ease: EASE_OUT_EXPO } }}
+                    key="signup-step-2"
+                    initial={{ opacity: 0, x: 10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -10, transition: { duration: 0.14, ease: EASE_OUT_EXPO } }}
                     transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                    className="flex flex-col gap-4"
+                    className="flex flex-col gap-3.5 sm:gap-4"
                   >
+                    {/* Step 1 Summary Pill */}
+                    <div
+                      className={`login-theme-surface flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs ${
+                        isDark
+                          ? 'bg-emerald-500/10 border-emerald-400/20 text-emerald-100'
+                          : 'bg-emerald-50/90 border-emerald-200/80 text-emerald-900'
+                      }`}
+                    >
+                      <span className="truncate font-semibold">
+                        {fullName.trim()} · {identifier.trim()}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => { setSignUpStep(1); setErrorMsg(''); }}
+                        className={`cursor-pointer shrink-0 font-bold underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 rounded ${
+                          isDark ? 'text-emerald-300' : 'text-emerald-700'
+                        }`}
+                      >
+                        Edit
+                      </button>
+                    </div>
+
                     <div>
-                      <label htmlFor="login-fullname" className={labelClass}>
-                        Full Name
+                      <label htmlFor="login-division" className={labelClass}>
+                        Division
                       </label>
                       <div className="relative">
                         <div className={iconWrapClass}>
                           <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                           </svg>
                         </div>
-                        <input
-                          id="login-fullname"
-                          type="text"
-                          required
-                          autoComplete="name"
-                          aria-invalid={hasError}
-                          aria-describedby={errorDescId}
-                          value={fullName}
-                          onChange={(e) => { setFullName(e.target.value); if (errorMsg) setErrorMsg(''); }}
-                          className={inputClass}
-                          placeholder="e.g. Norain Jailani"
-                        />
+                        <select
+                          id="login-division"
+                          value={division}
+                          onChange={(e) => setDivision(e.target.value)}
+                          className={`${inputClass} pr-9 appearance-none cursor-pointer`}
+                        >
+                          <option value="" disabled className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                            Select your division
+                          </option>
+                          {DIVISIONS.map(div => (
+                            <option
+                              key={div}
+                              value={div}
+                              className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white"
+                            >
+                              {div}
+                            </option>
+                          ))}
+                        </select>
+                        <div className={`absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
                       </div>
                     </div>
 
@@ -549,108 +655,115 @@ export default function LoginPage({ onLogin }) {
                         </div>
                       </div>
                     </div>
+                  </m.div>
+                ) : (
+                  <m.div
+                    key={isTwoStepSignUp ? 'signup-step-1' : 'signin-fields'}
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 6, transition: { duration: 0.14, ease: EASE_OUT_EXPO } }}
+                    transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                    className="flex flex-col gap-3.5 sm:gap-4"
+                  >
+                    {isTwoStepSignUp && (
+                      <div>
+                        <label htmlFor="login-fullname" className={labelClass}>
+                          Full Name
+                        </label>
+                        <div className="relative">
+                          <div className={iconWrapClass}>
+                            <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                          </div>
+                          <input
+                            id="login-fullname"
+                            type="text"
+                            required
+                            autoComplete="name"
+                            aria-invalid={hasError}
+                            aria-describedby={errorDescId}
+                            value={fullName}
+                            onChange={(e) => { setFullName(e.target.value); if (errorMsg) setErrorMsg(''); }}
+                            className={inputClass}
+                            placeholder="e.g. Norain Jailani"
+                          />
+                        </div>
+                      </div>
+                    )}
 
                     <div>
-                      <label htmlFor="login-division" className={labelClass}>
-                        Division
+                      <label htmlFor="login-identifier" className={labelClass}>
+                        {isCloudNormalAuth ? (isSignUp ? 'Email' : 'Email or Staff ID') : 'Staff ID or Email'}
                       </label>
                       <div className="relative">
                         <div className={iconWrapClass}>
                           <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0" />
                           </svg>
                         </div>
-                        <select
-                          id="login-division"
-                          value={division}
-                          onChange={(e) => setDivision(e.target.value)}
-                          className={`${inputClass} pr-9 appearance-none cursor-pointer`}
+                        <input
+                          id="login-identifier"
+                          type={isTwoStepSignUp ? 'email' : 'text'}
+                          required
+                          autoComplete={isTwoStepSignUp ? 'email' : 'username'}
+                          aria-invalid={hasError}
+                          aria-describedby={errorDescId}
+                          value={identifier}
+                          onChange={(e) => { setIdentifier(e.target.value); if (errorMsg) setErrorMsg(''); }}
+                          className={inputClass}
+                          placeholder={isCloudNormalAuth ? 'e.g. name@sesb.com.my' : 'e.g. 90003508 or name@sesb.com.my'}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="login-password" className={labelClass}>
+                        {isTwoStepSignUp ? 'Create Password' : 'Password'}
+                      </label>
+                      <div className="relative">
+                        <div className={iconWrapClass}>
+                          <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                          </svg>
+                        </div>
+                        <input
+                          id="login-password"
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          autoComplete={isTwoStepSignUp ? 'new-password' : 'current-password'}
+                          aria-invalid={hasError}
+                          aria-describedby={errorDescId}
+                          value={password}
+                          onChange={(e) => { setPassword(e.target.value); if (errorMsg) setErrorMsg(''); }}
+                          className={`${inputClass} pr-11`}
+                          placeholder={isTwoStepSignUp ? 'Minimum 4 characters' : 'Enter your password'}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          aria-pressed={showPassword}
+                          className={`cursor-pointer absolute inset-y-0 right-0 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-r-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${
+                            isDark ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-800'
+                          }`}
                         >
-                          <option value="" disabled>Select your division</option>
-                          {DIVISIONS.map(div => (
-                            <option key={div} value={div}>{div}</option>
-                          ))}
-                        </select>
-                        <div className={`absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                          <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                          </svg>
-                        </div>
+                          {showPassword ? (
+                            <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                            </svg>
+                          ) : (
+                            <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                          )}
+                        </button>
                       </div>
                     </div>
                   </m.div>
                 )}
               </AnimatePresence>
-
-              <div>
-                <label htmlFor="login-identifier" className={labelClass}>
-                  {isCloudNormalAuth ? (isSignUp ? 'Email' : 'Email or Staff ID') : 'Staff ID or Email'}
-                </label>
-                <div className="relative">
-                  <div className={iconWrapClass}>
-                    <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0" />
-                    </svg>
-                  </div>
-                  <input
-                    id="login-identifier"
-                    type={isCloudNormalAuth && isSignUp ? 'email' : 'text'}
-                    required
-                    autoComplete={isCloudNormalAuth && isSignUp ? 'email' : 'username'}
-                    aria-invalid={hasError}
-                    aria-describedby={errorDescId}
-                    value={identifier}
-                    onChange={(e) => { setIdentifier(e.target.value); if (errorMsg) setErrorMsg(''); }}
-                    className={inputClass}
-                    placeholder={isCloudNormalAuth ? 'e.g. name@sesb.com.my' : 'e.g. 90003508 or name@sesb.com.my'}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="login-password" className={labelClass}>
-                  {isCloudNormalAuth && isSignUp ? 'Create Password' : 'Password'}
-                </label>
-                <div className="relative">
-                  <div className={iconWrapClass}>
-                    <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
-                  </div>
-                  <input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    autoComplete={isCloudNormalAuth && isSignUp ? 'new-password' : 'current-password'}
-                    aria-invalid={hasError}
-                    aria-describedby={errorDescId}
-                    value={password}
-                    onChange={(e) => { setPassword(e.target.value); if (errorMsg) setErrorMsg(''); }}
-                    className={`${inputClass} pr-11`}
-                    placeholder={isCloudNormalAuth && isSignUp ? 'Minimum 4 characters' : 'Enter your password'}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    aria-pressed={showPassword}
-                    className={`cursor-pointer absolute inset-y-0 right-0 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-r-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${
-                      isDark ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    {showPassword ? (
-                      <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                      </svg>
-                    ) : (
-                      <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                      </svg>
-                    )}
-                  </button>
-                </div>
-              </div>
 
               <AnimatePresence>
                 {errorMsg && (
@@ -676,20 +789,47 @@ export default function LoginPage({ onLogin }) {
                 )}
               </AnimatePresence>
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="cursor-pointer w-full min-h-[46px] py-2.5 mt-1 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl font-bold text-sm active:scale-[0.985] transition-[transform,background-color,opacity] duration-150 flex justify-center items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-              >
-                {isSubmitting ? (
-                  <>
-                    <span aria-hidden="true" className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                    <span>{isCloudNormalAuth && isSignUp ? 'Creating Account...' : 'Signing In...'}</span>
-                  </>
-                ) : (
-                  <span>{isCloudNormalAuth && isSignUp ? 'Create Account & Enter SESI' : 'Sign In'}</span>
+              <div className={isTwoStepSignUp && signUpStep === 2 ? 'flex items-center gap-2.5 mt-1' : 'mt-1'}>
+                {isTwoStepSignUp && signUpStep === 2 && (
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => { setSignUpStep(1); setErrorMsg(''); }}
+                    className={`login-theme-surface cursor-pointer min-h-[46px] px-4 rounded-xl border text-xs font-bold shrink-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${
+                      isDark
+                        ? 'border-white/14 text-slate-200 hover:bg-white/5'
+                        : 'border-slate-300 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    Back
+                  </button>
                 )}
-              </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="group cursor-pointer w-full min-h-[46px] py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl font-bold text-sm active:scale-[0.985] transition-[transform,background-color,opacity] duration-150 flex justify-center items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span aria-hidden="true" className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                      <span>{submittingLabel}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{submitLabel}</span>
+                      <svg
+                        aria-hidden="true"
+                        className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                      </svg>
+                    </>
+                  )}
+                </button>
+              </div>
             </form>
 
             {/* Subtle Quick Demo Login text link */}
