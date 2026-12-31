@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { FullLeaderboardModal, ImageViewerModal } from '../../components/modals';
+import React, { useState, useEffect, useCallback, useRef, useMemo, Suspense, lazy } from 'react';
 import { currentMonth, CATEGORIES } from '../../utils/constants';
 import { summarizePosters, filterPosters, getPosterYear } from '../../domain/glossaryModel';
 import { getInfographicsDirect, getLeaderboardDirect } from '../../utils/supabaseClient';
@@ -13,6 +12,38 @@ import {
   PosterCardSkeleton,
 } from './components';
 
+const FullLeaderboardModal = lazy(() =>
+  import('../../components/modals/FullLeaderboardModal').then(m => ({ default: m.FullLeaderboardModal }))
+);
+const ImageViewerModal = lazy(() =>
+  import('../../components/modals/ImageViewerModal').then(m => ({ default: m.ImageViewerModal }))
+);
+
+const INFOGRAPHICS_CACHE_KEY = 'sesi_infographics_cache';
+const LEADERBOARD_CACHE_KEY = `sesi_leaderboard_cache_${currentMonth}`;
+
+function readJsonCache(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonCache(key, data, maxChars = 200000) {
+  try {
+    const serialized = JSON.stringify(data);
+    if (serialized.length < maxChars) {
+      localStorage.setItem(key, serialized);
+    }
+  } catch {
+    // Ignore quota / private mode errors
+  }
+}
+
 export function HomeTab({
   user,
   streak,
@@ -23,14 +54,14 @@ export function HomeTab({
   triggerInstallPrompt
 }) {
   const { isBookmarked = () => false, toggleBookmark = () => {} } = bookmarkActions || {};
-  const [posts, setPosts] = useState([]);
-  const [loadingPosts, setLoadingPosts] = useState(true);
+  const [posts, setPosts] = useState(() => readJsonCache(INFOGRAPHICS_CACHE_KEY, []));
+  const [loadingPosts, setLoadingPosts] = useState(() => readJsonCache(INFOGRAPHICS_CACHE_KEY, []).length === 0);
   const [postCat, setPostCat] = useState('All');
   const [postQuery, setPostQuery] = useState('');
   const [postYear, setPostYear] = useState('All');
   const [postSort, setPostSort] = useState('newest');
-  const [leaderboard, setLeaderboard] = useState([]);
-  const [loadingLb, setLoadingLb] = useState(true);
+  const [leaderboard, setLeaderboard] = useState(() => readJsonCache(LEADERBOARD_CACHE_KEY, []));
+  const [loadingLb, setLoadingLb] = useState(() => readJsonCache(LEADERBOARD_CACHE_KEY, []).length === 0);
   const [showFullLb, setShowFullLb] = useState(false);
   const [imgViewerPost, setImgViewerPost] = useState(null); // { images, idx }
 
@@ -82,12 +113,14 @@ export function HomeTab({
   const fetchLeaderboard = useCallback(() => {
     getLeaderboardDirect(currentMonth)
       .then(data => {
-        setLeaderboard(Array.isArray(data) ? data : []);
+        const rows = Array.isArray(data) ? data : [];
+        setLeaderboard(rows);
+        writeJsonCache(LEADERBOARD_CACHE_KEY, rows);
         setLoadingLb(false);
       })
       .catch(err => {
         console.warn("Direct Supabase leaderboard fetch error:", err);
-        setLeaderboard([]);
+        setLeaderboard(prev => (prev.length > 0 ? prev : []));
         setLoadingLb(false);
       });
   }, []);
@@ -98,6 +131,7 @@ export function HomeTab({
       .then(data => {
         if (!cancelled && Array.isArray(data)) {
           setPosts(data);
+          writeJsonCache(INFOGRAPHICS_CACHE_KEY, data);
         }
       })
       .catch(err => {
@@ -119,7 +153,10 @@ export function HomeTab({
     setIsRefreshing(true);
     try {
       const data = await getInfographicsDirect({ force: true }).catch(() => null);
-      if (Array.isArray(data)) setPosts(data);
+      if (Array.isArray(data)) {
+        setPosts(data);
+        writeJsonCache(INFOGRAPHICS_CACHE_KEY, data);
+      }
       fetchLeaderboard();
     } finally {
       setTimeout(() => setIsRefreshing(false), 500);
@@ -415,28 +452,36 @@ export function HomeTab({
       </div>
 
       {/* Full Leaderboard Modal */}
-      <FullLeaderboardModal
-        isOpen={showFullLb}
-        onClose={() => setShowFullLb(false)}
-        leaderboard={leaderboard}
-        user={user}
-        streak={streak}
-        isDark={isDark}
-        onTakeQuiz={() => {
-          setShowFullLb(false);
-          setActiveTab('quiz');
-        }}
-      />
+      {showFullLb && (
+        <Suspense fallback={null}>
+          <FullLeaderboardModal
+            isOpen={showFullLb}
+            onClose={() => setShowFullLb(false)}
+            leaderboard={leaderboard}
+            user={user}
+            streak={streak}
+            isDark={isDark}
+            onTakeQuiz={() => {
+              setShowFullLb(false);
+              setActiveTab('quiz');
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Fullscreen Image Viewer Modal */}
-      <ImageViewerModal
-        isOpen={Boolean(imgViewerPost)}
-        onClose={() => setImgViewerPost(null)}
-        images={imgViewerPost?.images || []}
-        currentIndex={imgViewerPost?.idx || 0}
-        onChangeIndex={(newIdx) => setImgViewerPost(prev => prev ? ({ ...prev, idx: newIdx }) : null)}
-        watermarkText={watermarkText}
-      />
+      {Boolean(imgViewerPost) && (
+        <Suspense fallback={null}>
+          <ImageViewerModal
+            isOpen={Boolean(imgViewerPost)}
+            onClose={() => setImgViewerPost(null)}
+            images={imgViewerPost?.images || []}
+            currentIndex={imgViewerPost?.idx || 0}
+            onChangeIndex={(newIdx) => setImgViewerPost(prev => prev ? ({ ...prev, idx: newIdx }) : null)}
+            watermarkText={watermarkText}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

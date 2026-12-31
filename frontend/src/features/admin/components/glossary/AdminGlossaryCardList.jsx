@@ -1,5 +1,5 @@
 import React from 'react';
-import { CorporatePerformanceChart } from '../../../../components/ui';
+import { CorporatePerformanceChart } from '../../../../components/ui/CorporatePerformanceChart';
 import { isMathFormula, normalizeGlossaryTerm } from '../../../../domain/glossaryModel';
 
 export function AdminGlossaryCardList({

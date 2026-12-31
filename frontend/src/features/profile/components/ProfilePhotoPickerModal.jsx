@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { InstagramPhotoCropper } from '../../../components/ui';
+import { InstagramPhotoCropper } from '../../../components/ui/InstagramPhotoCropper';
 import { AVATAR_PRESETS } from '../../../utils/avatarPresets';
 
 export function ProfilePhotoPickerModal({

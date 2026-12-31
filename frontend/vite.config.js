@@ -22,7 +22,19 @@ export default defineConfig({
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
-        cleanupOutdatedCaches: true
+        cleanupOutdatedCaches: true,
+        globIgnores: [
+          '**/vendor-charts*.js',
+          '**/AdminTab*.js',
+          '**/FutureGenMapModal*.js',
+          '**/CorporatePerformanceChart*.js',
+          '**/QuizTab*.js',
+          '**/ProfileTab*.js',
+          '**/GlossaryTab*.js',
+          '**/LoginPage*.js',
+          '**/FullLeaderboardModal*.js',
+          '**/ImageViewerModal*.js'
+        ]
       },
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
       // Single source of truth: public/manifest.json (linked cleanly from index.html)
@@ -33,13 +45,18 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/recharts/')) {
-            return 'vendor-charts';
+          const normId = id.replace(/\\/g, '/');
+          if (
+            normId.includes('/node_modules/react/') ||
+            normId.includes('/node_modules/react-dom/') ||
+            normId.includes('/node_modules/scheduler/')
+          ) {
+            return 'vendor-react';
           }
-          if (id.includes('node_modules/@supabase/')) {
+          if (normId.includes('/node_modules/@supabase/')) {
             return 'vendor-supabase';
           }
-          if (id.includes('node_modules/motion/') || id.includes('node_modules/framer-motion/')) {
+          if (normId.includes('/node_modules/motion/') || normId.includes('/node_modules/framer-motion/')) {
             return 'vendor-motion';
           }
         }

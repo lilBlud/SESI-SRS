@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { PostImageSlider } from '../../../components/ui';
-import { ImageViewerModal } from '../../../components/modals';
+import { ImageViewerModal } from '../../../components/modals/ImageViewerModal';
 import { CATEGORIES, POSTER_DIVISIONS } from '../../../utils/constants';
 import { unpackPosterImages, summarizePosters, filterPosters } from '../../../domain/glossaryModel';
 import { deleteInfographic as deleteInfographicService } from '../../glossary/glossaryService';

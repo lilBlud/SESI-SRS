@@ -1,5 +1,5 @@
 import React from 'react';
-import { CorporatePerformanceChart } from '../../../../components/ui';
+import { CorporatePerformanceChart } from '../../../../components/ui/CorporatePerformanceChart';
 import { DEFAULT_HISTORICAL_METRICS } from '../../../../data/historicalPerformanceData';
 import { CATEGORIES } from '../../../../utils/constants';
 import { MonthlyDatasetEditorGrid } from './MonthlyDatasetEditorGrid';

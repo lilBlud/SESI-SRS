@@ -10,7 +10,7 @@ import {
 } from '../../utils/supabaseClient';
 import { syncUserProfile } from '../../services/userService';
 import { isDemoUser } from '../../utils/rbac';
-import { EditPreferredNameModal } from '../../components/modals';
+import { EditPreferredNameModal } from '../../components/modals/EditPreferredNameModal';
 import { SiGamanSupportWidget } from '../../components/ui/SiGamanRobotAvatar';
 import {
   ProfileHeroCard,

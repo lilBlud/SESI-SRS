@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, m } from 'motion/react';
 import { getColor, getCatMeta } from '../../../utils/constants';
 import { PostImageSlider, StaffWatermarkOverlay, saveImage } from '../../../components/ui';
-import { ImageViewerModal } from '../../../components/modals';
+import { ImageViewerModal } from '../../../components/modals/ImageViewerModal';
 import { exportBookmarksToPdf, exportSingleTermToPdf } from '../../../utils/pdfExport';
 import { unpackPosterImages } from '../../../domain/glossaryModel';
 import { MODAL_BACKDROP, MODAL_DIALOG, getScrollBehavior } from '../../../utils/motionConfig';

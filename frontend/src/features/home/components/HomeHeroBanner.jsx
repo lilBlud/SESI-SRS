@@ -5,18 +5,10 @@ export function HomeHeroBanner({ greetingName, isDark, onNavigateGlossary, onNav
     <div
       className={`relative concentric-card surface-depth-1 border-alpha shadow-[0_8px_32px_rgba(0,0,0,0.08)] overflow-hidden h-full flex flex-col justify-between ${className}`}
     >
-      {/* Background patterns with smooth cross-fade */}
+      {/* Active theme background pattern only (avoids downloading both PNGs) */}
       <div
-        className={`absolute inset-0 bg-cover bg-center transition-opacity duration-350 ease-in-out pointer-events-none ${
-          isDark ? 'opacity-0' : 'opacity-100'
-        }`}
-        style={{ backgroundImage: "url('/assets/pattern_light.png')" }}
-      />
-      <div
-        className={`absolute inset-0 bg-cover bg-center transition-opacity duration-350 ease-in-out pointer-events-none ${
-          isDark ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{ backgroundImage: "url('/assets/pattern_dark.png')" }}
+        className="absolute inset-0 bg-cover bg-center pointer-events-none"
+        style={{ backgroundImage: `url('${isDark ? '/assets/pattern_dark.png' : '/assets/pattern_light.png'}')` }}
       />
       {/* Animated Glowing Overlay (#10 Multiply in light mode, Color-Dodge in dark mode) */}
       <div className="absolute inset-0 bg-emerald-500/18 dark:bg-emerald-400/60 blend-surface-overlay animate-pulse-slow pointer-events-none" />

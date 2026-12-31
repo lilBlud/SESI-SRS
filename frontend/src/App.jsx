@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { AnimatePresence, m } from 'motion/react';
-import LoginPage from './features/auth/LoginPage';
 import { EASE_OUT_EXPO } from './utils/motionConfig';
 import { getGlossary, clearInfographicsCache } from './features/glossary/glossaryService';
 import { getUserStreak } from './services/userService';
@@ -13,7 +12,8 @@ import {
   MobileBottomNav,
   InstallAppModal
 } from './components/layout';
-import { MonthlyWinnersModal } from './components/modals';
+import { MonthlyWinnersModal } from './components/modals/MonthlyWinnersModal';
+import { HomeTab } from './features/home/HomeTab';
 import { useBookmarks } from './hooks/useBookmarks';
 import { useVisitorTracking } from './hooks/useVisitorTracking';
 import { usePullToRefresh } from './hooks/usePullToRefresh';
@@ -21,7 +21,7 @@ import { useInstallPrompt } from './hooks/useInstallPrompt';
 import { useHashTab } from './hooks/useHashTab';
 import { useAuth, useTheme } from './context';
 
-const HomeTab = lazy(() => import('./features/home/HomeTab').then(m => ({ default: m.HomeTab })));
+const LoginPage = lazy(() => import('./features/auth/LoginPage'));
 const GlossaryTab = lazy(() => import('./features/glossary/GlossaryTab').then(m => ({ default: m.GlossaryTab })));
 const QuizTab = lazy(() => import('./features/quiz/QuizTab').then(m => ({ default: m.QuizTab })));
 const ProfileTab = lazy(() => import('./features/profile/ProfileTab').then(m => ({ default: m.ProfileTab })));
@@ -64,12 +64,6 @@ function App() {
         console.warn('Glossary fetch failed:', err);
       });
   }, []);
-
-  useEffect(() => {
-    if (user) {
-      fetchGlossary();
-    }
-  }, [user, fetchGlossary]);
 
   const fetchStreak = useCallback(() => {
     if (!user) return Promise.resolve();
@@ -118,6 +112,19 @@ function App() {
 
   const [activeTab, setActiveTab] = useHashTab(scrollContainerRef);
 
+  const hasCachedGlossary = glossary.length > 0;
+  useEffect(() => {
+    if (!user) return undefined;
+    if (activeTab === 'glossary' || !hasCachedGlossary) {
+      fetchGlossary();
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      fetchGlossary();
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [user, activeTab, hasCachedGlossary, fetchGlossary]);
+
   const handleStreakUpdate = (newStreak, newlyRecorded = false) => {
     setStreak(newStreak);
     if (newlyRecorded) {
@@ -145,7 +152,11 @@ function App() {
   };
 
   if (!user) {
-    return <LoginPage onLogin={handleLogin} />;
+    return (
+      <Suspense fallback={<div className="h-[100dvh] bg-slate-50 dark:bg-slate-950" />}>
+        <LoginPage onLogin={handleLogin} />
+      </Suspense>
+    );
   }
 
   return (

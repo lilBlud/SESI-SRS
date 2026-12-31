@@ -1,7 +1,11 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { getCatMeta, getColor } from '../../../utils/constants';
-import { CorporatePerformanceChart, HighlightText } from '../../../components/ui';
+import { HighlightText } from '../../../components/ui';
 import { isMathFormula, normalizeGlossaryTerm } from '../../../domain/glossaryModel';
+
+const CorporatePerformanceChart = lazy(() =>
+  import('../../../components/ui/CorporatePerformanceChart').then(m => ({ default: m.CorporatePerformanceChart }))
+);
 
 function FormulaBlock({ item, clr, compact = false, highlightQuery = '' }) {
   if (!isMathFormula(item.formula)) return null;
@@ -151,13 +155,15 @@ export function GlossaryTermDetailCard({
 
         {/* Interactive Corporate Performance Chart */}
         {isPerfCard && (
-          <CorporatePerformanceChart
-            chartData={norm.chartData}
-            term={chartTitle}
-            description=""
-            yAxisFormat={norm.yAxisFormat}
-            formula={norm.formula}
-          />
+          <Suspense fallback={<div className="h-56 rounded-2xl bg-slate-100 dark:bg-slate-800/70 animate-pulse" />}>
+            <CorporatePerformanceChart
+              chartData={norm.chartData}
+              term={chartTitle}
+              description=""
+              yAxisFormat={norm.yAxisFormat}
+              formula={norm.formula}
+            />
+          </Suspense>
         )}
 
         {/* Reading Streak Indicator */}
@@ -179,13 +185,15 @@ export function GlossaryTermDetailCard({
             <p className="text-[13.5px] text-slate-700 dark:text-slate-300 mb-3 leading-relaxed whitespace-pre-wrap font-normal">
               <HighlightText text={norm.desc} query={highlightQuery} />
             </p>
-            <CorporatePerformanceChart
-              chartData={norm.chartData}
-              term={chartTitle}
-              description=""
-              yAxisFormat={norm.yAxisFormat}
-              formula={norm.formula}
-            />
+            <Suspense fallback={<div className="h-56 rounded-2xl bg-slate-100 dark:bg-slate-800/70 animate-pulse" />}>
+              <CorporatePerformanceChart
+                chartData={norm.chartData}
+                term={chartTitle}
+                description=""
+                yAxisFormat={norm.yAxisFormat}
+                formula={norm.formula}
+              />
+            </Suspense>
           </div>
         ) : (
           <p className="text-[13.5px] text-slate-700 dark:text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap font-normal">

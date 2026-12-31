@@ -1,6 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { getYAxisUnit } from '../../../components/ui';
-import { DEFAULT_HISTORICAL_METRICS } from '../../../data/historicalPerformanceData';
+import { DEFAULT_HISTORICAL_METRICS, getYAxisUnit } from '../../../data/historicalPerformanceData';
 import { normalizeGlossaryTerm } from '../../../domain/glossaryModel';
 import { saveGlossaryTerm as saveGlossaryTermService, deleteGlossaryTerm as deleteGlossaryTermService } from '../../glossary/glossaryService';
 import { AdminGlossaryForm, AdminGlossaryCardList } from './glossary';

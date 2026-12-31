@@ -30,7 +30,7 @@ export function PosterFeedCard({ post, bookmarked, onToggleBookmark, onImageClic
   const clr = getColor(post.category || 'General');
 
   return (
-    <div className="bg-white/90 dark:bg-slate-900/90 surface-depth-1 border-alpha backdrop-blur-2xl concentric-card p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.08)] relative overflow-hidden transition-all flex flex-col justify-between">
+    <div className="bg-white/90 dark:bg-slate-900/90 surface-depth-1 border-alpha backdrop-blur-2xl concentric-card p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.08)] relative overflow-hidden transition-all flex flex-col justify-between [content-visibility:auto] [contain-intrinsic-size:auto_520px]">
       <div>
         <div className="flex justify-between items-start mb-3 min-h-[64px] sm:min-h-[72px]">
           <div className="pr-12">

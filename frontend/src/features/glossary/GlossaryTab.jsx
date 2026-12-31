@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo, Suspense, lazy } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { getColor, getCatMeta } from '../../utils/constants';
 import { EASE_OUT_EXPO } from '../../utils/motionConfig';
@@ -7,7 +7,9 @@ import { recordUserActivity } from '../../services/userService';
 import { normalizeGlossaryTerm, searchGlossaryTerms } from '../../domain/glossaryModel';
 import { exportSingleTermToPdf } from '../../utils/pdfExport';
 import { formatUserIdWatermark } from '../../utils/imageUtils';
-import { FutureGenMapModal } from '../../components/modals';
+const FutureGenMapModal = lazy(() =>
+  import('../../components/modals/FutureGenMapModal').then(m => ({ default: m.FutureGenMapModal }))
+);
 import {
   GlossaryCategoryBar,
   GlossaryFlashcardView,
@@ -628,12 +630,16 @@ export function GlossaryTab({
         </div>
       )}
 
-      <FutureGenMapModal
-        isOpen={isFutureGenMapOpen}
-        onClose={() => setIsFutureGenMapOpen(false)}
-        isDark={isDark}
-        user={user}
-      />
+      {isFutureGenMapOpen && (
+        <Suspense fallback={null}>
+          <FutureGenMapModal
+            isOpen={isFutureGenMapOpen}
+            onClose={() => setIsFutureGenMapOpen(false)}
+            isDark={isDark}
+            user={user}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
