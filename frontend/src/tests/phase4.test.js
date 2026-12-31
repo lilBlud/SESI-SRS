@@ -10,7 +10,7 @@ import {
   VISIT_COOLDOWN_MS,
 } from '../hooks/useVisitorTracking';
 import { fetchEdgeJson } from '../services/edgePublicClient';
-import { searchGlossaryTerms } from '../domain/glossaryModel';
+import { searchGlossaryTerms, splitHighlightSegments } from '../domain/glossaryModel';
 
 function createMemoryStorage() {
   const map = new Map();
@@ -129,5 +129,36 @@ describe('searchGlossaryTerms', () => {
     expect(searchGlossaryTerms(sample, { query: 'minutes' }).map(t => t.term)).toEqual(['Customer Minutes', 'SAIDI']);
     expect(searchGlossaryTerms(sample, { query: 'generation', category: 'IBR Framework' }).map(t => t.term)).toEqual(['SE Generation']);
     expect(searchGlossaryTerms(sample, { query: 'generation', category: 'ESG' })).toEqual([]);
+  });
+});
+
+describe('splitHighlightSegments', () => {
+  it('highlights single and multiple words case-insensitively', () => {
+    expect(splitHighlightSegments('Analyzing gases dissolved in oil', 'gases')).toEqual([
+      { text: 'Analyzing ', match: false },
+      { text: 'gases', match: true },
+      { text: ' dissolved in oil', match: false },
+    ]);
+
+    expect(splitHighlightSegments('Dissolved Gas Analysis (DGA)', 'gas dga')).toEqual([
+      { text: 'Dissolved ', match: false },
+      { text: 'Gas', match: true },
+      { text: ' Analysis (', match: false },
+      { text: 'DGA', match: true },
+      { text: ')', match: false },
+    ]);
+  });
+
+  it('escapes regex-special characters and handles blank queries', () => {
+    expect(splitHighlightSegments('Capacity (MW) & C++', '(mw) c++')).toEqual([
+      { text: 'Capacity ', match: false },
+      { text: '(MW)', match: true },
+      { text: ' & ', match: false },
+      { text: 'C++', match: true },
+    ]);
+
+    expect(splitHighlightSegments('Plain text', '   ')).toEqual([
+      { text: 'Plain text', match: false },
+    ]);
   });
 });

@@ -1,9 +1,9 @@
 import React from 'react';
 import { getCatMeta, getColor } from '../../../utils/constants';
-import { CorporatePerformanceChart } from '../../../components/ui';
+import { CorporatePerformanceChart, HighlightText } from '../../../components/ui';
 import { isMathFormula, normalizeGlossaryTerm } from '../../../domain/glossaryModel';
 
-function FormulaBlock({ item, clr, compact = false }) {
+function FormulaBlock({ item, clr, compact = false, highlightQuery = '' }) {
   if (!isMathFormula(item.formula)) return null;
 
   if (compact) {
@@ -13,19 +13,19 @@ function FormulaBlock({ item, clr, compact = false }) {
           📐 Formula
         </div>
         <div className={`text-[13px] font-semibold ${clr.text} leading-relaxed font-mono`}>
-          {item.formula}
+          <HighlightText text={item.formula} query={highlightQuery} />
         </div>
         {item.formulaNotations && (
           <div className="mt-1.5 text-[11.5px] text-slate-600 dark:text-slate-300">
             <span className="font-bold">Notations: </span>
-            <span>{item.formulaNotations.replace(/\n/g, ', ')}</span>
+            <span><HighlightText text={item.formulaNotations.replace(/\n/g, ', ')} query={highlightQuery} /></span>
           </div>
         )}
         {item.formulaTermMeanings && (
           <div className="mt-2 pt-2 border-t border-slate-200/50 dark:border-slate-700/50">
             <ul className="text-[12.5px] text-slate-700 dark:text-slate-300 mt-0.5 space-y-1 leading-relaxed">
               {item.formulaTermMeanings.split('\n').map((line, i) => (
-                <li key={i}>- {line}</li>
+                <li key={i}>- <HighlightText text={line} query={highlightQuery} /></li>
               ))}
             </ul>
           </div>
@@ -40,12 +40,12 @@ function FormulaBlock({ item, clr, compact = false }) {
         <span>📐</span> Mathematical Formula
       </div>
       <div className={`text-base lg:text-lg font-bold font-mono ${clr.text} p-3.5 bg-white/70 dark:bg-slate-900/60 surface-depth-2 rounded-xl border-alpha`}>
-        {item.formula}
+        <HighlightText text={item.formula} query={highlightQuery} />
       </div>
       {item.formulaNotations && (
         <div className="text-xs lg:text-[14px] text-slate-600 dark:text-slate-300">
           <span className="font-bold">Notations: </span>
-          <span>{item.formulaNotations.replace(/\n/g, ', ')}</span>
+          <span><HighlightText text={item.formulaNotations.replace(/\n/g, ', ')} query={highlightQuery} /></span>
         </div>
       )}
       {item.formulaTermMeanings && (
@@ -55,7 +55,7 @@ function FormulaBlock({ item, clr, compact = false }) {
             {item.formulaTermMeanings.split('\n').map((line, idx) => (
               <li key={idx} className="flex items-start gap-1.5">
                 <span className="text-emerald-500 font-bold">•</span>
-                <span>{line}</span>
+                <span><HighlightText text={line} query={highlightQuery} /></span>
               </li>
             ))}
           </ul>
@@ -76,7 +76,8 @@ export function GlossaryTermDetailCard({
   bookmarked = false,
   onToggleBookmark,
   onExportPdf,
-  showStreakBadge = true
+  showStreakBadge = true,
+  highlightQuery = ''
 }) {
   if (!item) return null;
 
@@ -98,11 +99,11 @@ export function GlossaryTermDetailCard({
               </span>
             </div>
             <h1 className="text-3xl lg:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-              {norm.term}
+              <HighlightText text={norm.term} query={highlightQuery} />
             </h1>
             {norm.full && (
               <h2 className="text-base lg:text-lg font-semibold text-slate-500 dark:text-slate-400 mt-1">
-                {norm.full}
+                <HighlightText text={norm.full} query={highlightQuery} />
               </h2>
             )}
           </div>
@@ -143,10 +144,10 @@ export function GlossaryTermDetailCard({
 
         {/* Definition */}
         <p className="text-[15px] lg:text-[17px] text-slate-700 dark:text-slate-300 leading-relaxed font-normal whitespace-pre-wrap">
-          {norm.desc}
+          <HighlightText text={norm.desc} query={highlightQuery} />
         </p>
 
-        <FormulaBlock item={norm} clr={clr} />
+        <FormulaBlock item={norm} clr={clr} highlightQuery={highlightQuery} />
 
         {/* Interactive Corporate Performance Chart */}
         {isPerfCard && (
@@ -176,7 +177,7 @@ export function GlossaryTermDetailCard({
         {isPerfCard ? (
           <div className="space-y-2 mt-3 mb-2">
             <p className="text-[13.5px] text-slate-700 dark:text-slate-300 mb-3 leading-relaxed whitespace-pre-wrap font-normal">
-              {norm.desc}
+              <HighlightText text={norm.desc} query={highlightQuery} />
             </p>
             <CorporatePerformanceChart
               chartData={norm.chartData}
@@ -188,12 +189,12 @@ export function GlossaryTermDetailCard({
           </div>
         ) : (
           <p className="text-[13.5px] text-slate-700 dark:text-slate-300 mt-1 leading-relaxed whitespace-pre-wrap font-normal">
-            {norm.desc}
+            <HighlightText text={norm.desc} query={highlightQuery} />
           </p>
         )}
       </div>
 
-      <FormulaBlock item={norm} clr={clr} compact />
+      <FormulaBlock item={norm} clr={clr} compact highlightQuery={highlightQuery} />
 
       {(showStreakBadge || onToggleBookmark || onExportPdf) && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">

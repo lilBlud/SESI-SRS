@@ -221,7 +221,7 @@ export function FutureGenMapModal({ isOpen, onClose, isDark = false, user = null
                           initial={{ y: '100%' }}
                           animate={{ y: 0 }}
                           exit={{ y: '100%' }}
-                          transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                          transition={{ delay: 0.16, duration: 0.28, ease: EASE_OUT_EXPO }}
                           className="max-h-[72dvh] rounded-t-3xl overflow-hidden bg-white dark:bg-slate-900 shadow-2xl border-t border-slate-200 dark:border-slate-700 flex flex-col"
                           onClick={e => e.stopPropagation()}
                         >

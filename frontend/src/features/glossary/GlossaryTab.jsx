@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { AnimatePresence, m } from 'motion/react';
 import { getColor, getCatMeta } from '../../utils/constants';
 import { EASE_OUT_EXPO } from '../../utils/motionConfig';
-import { SlidingPill } from '../../components/ui';
+import { SlidingPill, HighlightText } from '../../components/ui';
 import { recordUserActivity } from '../../services/userService';
 import { normalizeGlossaryTerm, searchGlossaryTerms } from '../../domain/glossaryModel';
 import { exportSingleTermToPdf } from '../../utils/pdfExport';
@@ -236,7 +236,7 @@ export function GlossaryTab({
                       >
                         <td className="px-5 py-3.5 align-middle">
                           <div className="flex items-center gap-2">
-                            <span className="font-black text-slate-900 dark:text-white">{item.term}</span>
+                            <span className="font-black text-slate-900 dark:text-white"><HighlightText text={item.term} query={search} /></span>
                             {isPerfCard && (
                               <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
                                 CHART
@@ -244,7 +244,7 @@ export function GlossaryTab({
                             )}
                           </div>
                           {item.full && !item.term.includes(' ') && (
-                            <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{item.full}</div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5"><HighlightText text={item.full} query={search} /></div>
                           )}
                         </td>
                         <td className="px-4 py-3.5 align-middle">
@@ -253,7 +253,7 @@ export function GlossaryTab({
                           </span>
                         </td>
                         <td className="px-4 py-3.5 align-middle text-xs text-slate-600 dark:text-slate-300 max-w-md">
-                          <p className="line-clamp-2">{item.desc}</p>
+                          <p className="line-clamp-2"><HighlightText text={item.desc} query={search} /></p>
                         </td>
                         <td className="px-5 py-3.5 align-middle text-right" onClick={e => e.stopPropagation()}>
                           <div className="inline-flex items-center gap-1.5">
@@ -288,6 +288,7 @@ export function GlossaryTab({
                               bookmarked={bookmarked}
                               onToggleBookmark={toggleBookmark}
                               onExportPdf={handleExportPdf}
+                              highlightQuery={search}
                             />
                           </td>
                         </tr>
@@ -388,7 +389,11 @@ export function GlossaryTab({
                     <div className="min-w-0 flex-1 pr-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className={`text-sm lg:text-[15.5px] font-bold tracking-tight truncate ${isSelected ? 'text-white' : ''}`}>
-                          {item.term}
+                          <HighlightText
+                            text={item.term}
+                            query={search}
+                            highlightClassName={isSelected ? 'bg-white/30 text-white rounded px-0.5 font-extrabold' : undefined}
+                          />
                         </span>
                         {hasChart && (
                           <span className={`shrink-0 text-[10px] lg:text-[11px] font-extrabold px-1.5 py-0.5 rounded ${
@@ -409,17 +414,29 @@ export function GlossaryTab({
                           )}
                           {item.full && !item.term.includes(' ') ? (
                             <span className={`text-xs truncate ${isSelected ? 'text-white/85' : 'text-slate-400'}`}>
-                              {item.full}
+                              <HighlightText
+                                text={item.full}
+                                query={search}
+                                highlightClassName={isSelected ? 'bg-white/30 text-white rounded px-0.5 font-bold' : undefined}
+                              />
                             </span>
                           ) : search.trim() && item.desc ? (
                             <span className={`text-xs truncate ${isSelected ? 'text-white/85' : 'text-slate-400'}`}>
-                              {item.desc}
+                              <HighlightText
+                                text={item.desc}
+                                query={search}
+                                highlightClassName={isSelected ? 'bg-white/30 text-white rounded px-0.5 font-bold' : undefined}
+                              />
                             </span>
                           ) : null}
                         </div>
                       ) : search.trim() && item.desc ? (
                         <div className={`text-xs truncate mt-1 ${isSelected ? 'text-white/85' : 'text-slate-400'}`}>
-                          {item.desc}
+                          <HighlightText
+                            text={item.desc}
+                            query={search}
+                            highlightClassName={isSelected ? 'bg-white/30 text-white rounded px-0.5 font-bold' : undefined}
+                          />
                         </div>
                       ) : null}
                     </div>
@@ -460,6 +477,7 @@ export function GlossaryTab({
               bookmarked={isBookmarked(activeDetailItem.id || activeDetailItem.term, 'glossary')}
               onToggleBookmark={toggleBookmark}
               onExportPdf={handleExportPdf}
+              highlightQuery={search}
             />
           ) : (
             <div className="bg-white/90 dark:bg-slate-900/90 rounded-3xl p-12 text-center text-slate-400">
@@ -498,10 +516,10 @@ export function GlossaryTab({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-bold text-[15px] text-slate-900 dark:text-white tracking-tight">
-                          {item.term}
+                          <HighlightText text={item.term} query={search} />
                           {item.full && !item.term.includes(' ') && (
                             <span className="ml-2 font-medium text-[12.5px] text-slate-500 dark:text-slate-400 tracking-normal">
-                              ({item.full})
+                              (<HighlightText text={item.full} query={search} />)
                             </span>
                           )}
                         </h3>
@@ -534,6 +552,7 @@ export function GlossaryTab({
                             bookmarked={isBookmarked(key, 'glossary')}
                             onToggleBookmark={toggleBookmark}
                             onExportPdf={handleExportPdf}
+                            highlightQuery={search}
                           />
                         </div>
                       </m.div>
@@ -566,9 +585,9 @@ export function GlossaryTab({
                     >
                       <td className="px-4 py-3 align-top">
                         <div className={`font-bold font-mono ${clr.text}`}>
-                          {item.term}
+                          <HighlightText text={item.term} query={search} />
                           {item.full && !item.term.includes(' ') && (
-                            <div className="text-[11px] font-sans font-medium text-slate-500 mt-1">{item.full}</div>
+                            <div className="text-[11px] font-sans font-medium text-slate-500 mt-1"><HighlightText text={item.full} query={search} /></div>
                           )}
                         </div>
                       </td>
@@ -580,6 +599,7 @@ export function GlossaryTab({
                           onToggleBookmark={toggleBookmark}
                           onExportPdf={handleExportPdf}
                           showStreakBadge={false}
+                          highlightQuery={search}
                         />
                       </td>
                     </tr>

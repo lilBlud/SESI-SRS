@@ -204,3 +204,39 @@ export function searchGlossaryTerms(glossary = [], { query = '', category = 'All
     })
     .map(m => m.item);
 }
+
+function escapeRegExp(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Split `text` into plain and matched segments for case-insensitive multi-word highlighting.
+ */
+export function splitHighlightSegments(text, query = '') {
+  const raw = String(text ?? '');
+  const tokens = Array.from(
+    new Set(
+      String(query ?? '')
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean)
+    )
+  ).sort((a, b) => b.length - a.length);
+
+  if (!raw || tokens.length === 0) {
+    return [{ text: raw, match: false }];
+  }
+
+  const pattern = new RegExp(`(${tokens.map(escapeRegExp).join('|')})`, 'gi');
+  const tokenSet = new Set(tokens);
+  const parts = raw.split(pattern).filter(p => p.length > 0);
+  if (parts.length === 0) {
+    return [{ text: raw, match: false }];
+  }
+
+  return parts.map(part => ({
+    text: part,
+    match: tokenSet.has(part.toLowerCase()),
+  }));
+}
