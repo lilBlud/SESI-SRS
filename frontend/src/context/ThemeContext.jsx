@@ -15,7 +15,12 @@ export function ThemeProvider({ children }) {
     }
   });
 
-  const toggleTheme = useCallback(() => {
+  const toggleTheme = useCallback((options) => {
+    const skipViewTransition = Boolean(options && typeof options === 'object' && options.skipViewTransition === true);
+    if (skipViewTransition) {
+      setIsDark(prev => !prev);
+      return;
+    }
     if (typeof document !== 'undefined' && document.startViewTransition) {
       document.startViewTransition(() => {
         setIsDark(prev => !prev);
