@@ -129,13 +129,15 @@ export function GlossaryFlashcardView({
             className="w-full h-72 lg:h-[380px] xl:h-[420px] cursor-grab active:cursor-grabbing touch-pan-y select-none"
             onClick={handleCardTap}
           >
-            {/* Dedicated non-transformed perspective stage for crisp 3D flip */}
-            <div className="flashcard w-full h-full" style={{ perspective: '1200px' }}>
-              <m.div
-                animate={{ rotateY: flipped ? 180 : 0 }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                style={{ transformStyle: 'preserve-3d' }}
+            {/* Dedicated non-transformed perspective stage for crisp CSS 3D flip */}
+            <div className={`flashcard w-full h-full ${flipped ? 'flipped' : ''}`} style={{ perspective: '1200px' }}>
+              <div
                 className="flashcard-inner relative w-full h-full rounded-3xl"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                  transition: 'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
               >
                 {/* Front Face (no overflow-hidden on preserve-3d face) */}
                 <div
@@ -148,10 +150,7 @@ export function GlossaryFlashcardView({
                 >
                   <div className={`relative w-full h-full overflow-hidden rounded-3xl flex flex-col items-center justify-center ${clr.bg} p-6 lg:p-10 shadow-lg border border-slate-200 dark:border-slate-700`}>
                     <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-                      <div
-                        className="w-56 h-56 rounded-full absolute -top-16 -left-16 blur-3xl opacity-50 animate-flashcard-orb-a"
-                        style={{ background: 'radial-gradient(circle, oklch(0.75 0.14 155 / 0.45), transparent 70%)' }}
-                      />
+                      <div className={`flashcard-aurora-1 absolute -top-12 -left-12 w-48 h-48 rounded-full blur-2xl opacity-35 dark:opacity-25 ${clr.pill}`} />
                     </div>
                     <span className="relative z-10 inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-4 bg-white/70 dark:bg-slate-800/70 backdrop-blur-xs px-3 py-1 rounded-full border border-slate-200/70 dark:border-slate-700/60">
                       <span className="sm:hidden">Tap to flip • Swipe for next</span>
@@ -178,22 +177,12 @@ export function GlossaryFlashcardView({
                   }}
                 >
                   <div className={`relative w-full h-full overflow-hidden rounded-3xl flex flex-col items-center justify-between ${clr.bg} p-5 lg:p-8 text-center border border-slate-200 dark:border-slate-700 shadow-lg`}>
-                    {/* Animated Living Aurora Orbs + Reveal Sheen Pass */}
+                    {/* Original 3-Orb Aurora Mesh Glow + Looping Sweeping Light Sheen */}
                     <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-3xl" aria-hidden="true">
-                      <div
-                        className="w-72 h-72 lg:w-96 lg:h-96 rounded-full absolute -top-20 -left-20 blur-3xl animate-flashcard-orb-a"
-                        style={{ background: 'radial-gradient(circle, oklch(0.75 0.14 155 / 0.45), transparent 70%)' }}
-                      />
-                      <div
-                        className="w-72 h-72 lg:w-96 lg:h-96 rounded-full absolute -bottom-24 -right-20 blur-3xl animate-flashcard-orb-b"
-                        style={{ background: 'radial-gradient(circle, oklch(0.74 0.13 220 / 0.42), transparent 70%)' }}
-                      />
-                      {flipped && (
-                        <div
-                          key="sheen-on"
-                          className="absolute inset-y-0 -left-24 w-40 bg-gradient-to-r from-transparent via-white/40 dark:via-white/20 to-transparent animate-aurora-sheen pointer-events-none"
-                        />
-                      )}
+                      <div className={`flashcard-aurora-1 absolute -top-10 -left-10 w-44 h-44 rounded-full blur-xl opacity-45 dark:opacity-35 ${clr.pill}`} />
+                      <div className="flashcard-aurora-2 absolute -bottom-10 -right-10 w-48 h-48 rounded-full blur-xl opacity-40 dark:opacity-30 bg-cyan-400 dark:bg-cyan-500" />
+                      <div className="flashcard-aurora-3 absolute top-1/4 left-1/3 w-36 h-36 rounded-full blur-lg opacity-35 dark:opacity-25 bg-fuchsia-400 dark:bg-emerald-500" />
+                      <div className="flashcard-aurora-sheen absolute inset-y-0 -left-20 w-36 bg-gradient-to-r from-transparent via-white/35 dark:via-white/20 to-transparent pointer-events-none" />
                     </div>
 
                     {/* Back Content Container */}
@@ -247,7 +236,7 @@ export function GlossaryFlashcardView({
                     </div>
                   </div>
                 </div>
-              </m.div>
+              </div>
             </div>
           </m.div>
         </AnimatePresence>
