@@ -3,12 +3,46 @@ import { recordVisitorDirect, getVisitorStatsDirect } from '../utils/supabaseCli
 import { isDemoUser } from '../utils/rbac';
 
 const STATS_STORAGE_KEY = 'sesi_cached_visitor_stats';
+const VISIT_COOLDOWN_PREFIX = 'sesi_visit_recorded_at_';
+export const VISIT_COOLDOWN_MS = 30 * 60 * 1000;
 
 const DEFAULT_STATS = { totalVisits: 0, todayVisits: 0, uniqueVisitors: 0 };
 
+export function shouldRecordVisitNow(
+  visitorId,
+  storage = typeof window !== 'undefined' ? window.localStorage : null,
+  nowMs = Date.now(),
+  cooldownMs = VISIT_COOLDOWN_MS
+) {
+  if (!visitorId) return false;
+  try {
+    const raw = storage?.getItem?.(`${VISIT_COOLDOWN_PREFIX}${visitorId}`);
+    if (!raw) return true;
+    const lastMs = Number(raw);
+    if (!Number.isFinite(lastMs) || lastMs <= 0) return true;
+    return nowMs - lastMs >= cooldownMs;
+  } catch {
+    return true;
+  }
+}
+
+export function markVisitRecorded(
+  visitorId,
+  storage = typeof window !== 'undefined' ? window.localStorage : null,
+  nowMs = Date.now()
+) {
+  if (!visitorId) return;
+  try {
+    storage?.setItem?.(`${VISIT_COOLDOWN_PREFIX}${visitorId}`, String(nowMs));
+  } catch {
+    // Ignore storage quota / private-mode errors
+  }
+}
+
 /**
  * Custom hook to manage platform visitor tracking and analytics state.
- * Tracks only authenticated staff visits (ignoring pre-login anonymous sessions and Demo User).
+ * - Throttles VisitorLogs writes per staff via a 30-minute client cooldown.
+ * - Only Admins fetch full VisitorLogs aggregate stats (eliminates 2,000x heavy reads).
  */
 export function useVisitorTracking(user) {
   const [visitorStats, setVisitorStats] = useState(() => {
@@ -38,41 +72,51 @@ export function useVisitorTracking(user) {
     const cleanUsername = (user?.fullName || user?.preferredName || user?.email || '').trim();
     if (!user) return;
     const isDemoOrAnon = !cleanUsername || isDemoUser(user);
+    const isAdmin = user?.role === 'Admin';
 
+    // Demo/anonymous users never view analytics and never write VisitorLogs
     if (isDemoOrAnon) {
-      getVisitorStatsDirect()
-        .then(stats => {
-          if (stats) saveStats(stats);
-        })
-        .catch(() => {});
       return;
     }
 
     const visitorId = `staff_${user?.id || user?.staffId || user?.email || cleanUsername.toLowerCase().replace(/\s+/g, '_')}`;
     const cleanDivision = user?.division || 'Information & Digital';
-    const currentKey = `${visitorId}:${cleanUsername}:${cleanDivision}`;
+    const currentKey = `${visitorId}:${cleanUsername}:${cleanDivision}:${isAdmin ? 'admin' : 'staff'}`;
 
     if (lastRecordedKeyRef.current === currentKey) {
       return;
     }
     lastRecordedKeyRef.current = currentKey;
 
-    const payload = {
-      visitorId,
-      username: cleanUsername,
-      division: cleanDivision,
-      path: typeof window !== 'undefined' ? window.location.pathname : '/',
-      userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
-      staffId: user?.id || null
-    };
+    const shouldWrite = shouldRecordVisitNow(visitorId);
 
-    recordVisitorDirect(payload)
-      .then(stats => {
-        if (stats) saveStats(stats);
-      })
-      .catch(err => {
-        console.warn('Visitor tracking record error:', err);
-      });
+    if (shouldWrite) {
+      const payload = {
+        visitorId,
+        username: cleanUsername,
+        division: cleanDivision,
+        path: typeof window !== 'undefined' ? window.location.pathname : '/',
+        userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+        staffId: user?.id || null
+      };
+
+      recordVisitorDirect(payload, { includeStats: isAdmin })
+        .then(stats => {
+          markVisitRecorded(visitorId);
+          if (isAdmin && stats) saveStats(stats);
+        })
+        .catch(err => {
+          console.warn('Visitor tracking record error:', err);
+        });
+    } else if (isAdmin) {
+      getVisitorStatsDirect()
+        .then(stats => {
+          if (stats) saveStats(stats);
+        })
+        .catch(err => {
+          console.warn('Visitor stats refresh error:', err);
+        });
+    }
   }, [user, saveStats]);
 
   const refreshVisitorStats = useCallback(async () => {

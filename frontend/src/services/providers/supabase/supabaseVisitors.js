@@ -73,7 +73,7 @@ async function getVisitorStats(includeRecent = true) {
   };
 }
 
-async function recordVisitor(payload) {
+async function recordVisitor(payload, { includeStats = true } = {}) {
   const cleanUsername = (payload?.username || '').trim();
   const lowerName = cleanUsername.toLowerCase();
   if (
@@ -101,7 +101,7 @@ async function recordVisitor(payload) {
       ]);
     }
   }
-  return await getVisitorStats();
+  return includeStats ? await getVisitorStats() : null;
 }
 
 export const supabaseVisitors = {

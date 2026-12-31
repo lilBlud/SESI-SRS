@@ -1,8 +1,16 @@
 import { supabase } from '../../../services/apiConfig';
+import { fetchEdgeJson, isEdgeCacheEnabled } from '../../edgePublicClient';
 import { mapGlossaryTermDto, mapInfographicDto } from '../dtoMappers';
 
 export const supabaseGlossary = {
-  async getInfographics() {
+  async getInfographics({ force = false, raw = false } = {}) {
+    if (!raw && isEdgeCacheEnabled()) {
+      const edgeRows = await fetchEdgeJson('/api/public/infographics', { force });
+      if (Array.isArray(edgeRows)) {
+        return edgeRows.map(mapInfographicDto);
+      }
+    }
+
     const { data, error } = await supabase
       .from('Infographics')
       .select('*')
@@ -41,7 +49,14 @@ export const supabaseGlossary = {
     return { success: true };
   },
 
-  async getGlossary() {
+  async getGlossary({ force = false, raw = false } = {}) {
+    if (!raw && isEdgeCacheEnabled()) {
+      const edgeRows = await fetchEdgeJson('/api/public/glossary', { force });
+      if (Array.isArray(edgeRows)) {
+        return edgeRows.map(mapGlossaryTermDto);
+      }
+    }
+
     const { data, error } = await supabase
       .from('GlossaryTerms')
       .select('*')

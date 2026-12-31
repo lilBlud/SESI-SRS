@@ -12,17 +12,19 @@ export function clearInfographicsCache() {
   infographicsInFlight = null;
 }
 
-export async function getInfographics({ force = false } = {}) {
-  if (!force && infographicsCache && (Date.now() - infographicsCacheAt < INFOGRAPHICS_TTL_MS)) {
+export async function getInfographics({ force = false, raw = false } = {}) {
+  if (!raw && !force && infographicsCache && (Date.now() - infographicsCacheAt < INFOGRAPHICS_TTL_MS)) {
     return infographicsCache;
   }
-  if (!force && infographicsInFlight) {
+  if (!raw && !force && infographicsInFlight) {
     return await infographicsInFlight;
   }
-  const req = Promise.resolve(dataProvider.getInfographics())
+  const req = Promise.resolve(dataProvider.getInfographics({ force, raw }))
     .then(data => {
-      infographicsCache = data;
-      infographicsCacheAt = Date.now();
+      if (!raw) {
+        infographicsCache = data;
+        infographicsCacheAt = Date.now();
+      }
       return data;
     })
     .finally(() => {
@@ -30,7 +32,7 @@ export async function getInfographics({ force = false } = {}) {
         infographicsInFlight = null;
       }
     });
-  if (!force) {
+  if (!raw && !force) {
     infographicsInFlight = req;
   }
   return await req;
@@ -48,8 +50,8 @@ export async function deleteInfographic(id) {
   return res;
 }
 
-export async function getGlossary() {
-  return await dataProvider.getGlossary();
+export async function getGlossary({ force = false, raw = false } = {}) {
+  return await dataProvider.getGlossary({ force, raw });
 }
 
 export async function saveGlossaryTerm(payload, editId = null) {

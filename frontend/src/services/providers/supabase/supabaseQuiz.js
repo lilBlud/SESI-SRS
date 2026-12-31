@@ -1,4 +1,5 @@
 import { supabase } from '../../../services/apiConfig';
+import { fetchEdgeJson, isEdgeCacheEnabled } from '../../edgePublicClient';
 import {
   extractUserTargets,
   isExcludedLeaderboardAccount,
@@ -11,6 +12,13 @@ const USER_ANSWER_FILTER_COLS = ['Username', 'PreferredName'];
 
 export const supabaseQuiz = {
   async getQuizQuestions(month) {
+    if (isEdgeCacheEnabled() && month) {
+      const edgeRows = await fetchEdgeJson(`/api/public/quiz?type=questions&month=${encodeURIComponent(month)}`);
+      if (Array.isArray(edgeRows)) {
+        return edgeRows.map(mapQuizQuestionDto);
+      }
+    }
+
     if (typeof supabase.rpc === 'function') {
       const { data: rpcData, error: rpcErr } = await supabase.rpc('sesi_get_quiz_questions', { p_month: month });
       if (!rpcErr && Array.isArray(rpcData)) {
@@ -99,6 +107,13 @@ export const supabaseQuiz = {
   },
 
   async getQuizSummary() {
+    if (isEdgeCacheEnabled()) {
+      const edgeRows = await fetchEdgeJson('/api/public/quiz?type=summary');
+      if (Array.isArray(edgeRows)) {
+        return edgeRows;
+      }
+    }
+
     const { data, error } = await supabase
       .from('QuizQuestions')
       .select('Id, Month');
@@ -107,6 +122,13 @@ export const supabaseQuiz = {
   },
 
   async getLeaderboard(month) {
+    if (isEdgeCacheEnabled() && month) {
+      const edgeRows = await fetchEdgeJson(`/api/public/leaderboard?month=${encodeURIComponent(month)}`);
+      if (Array.isArray(edgeRows)) {
+        return edgeRows;
+      }
+    }
+
     const [ansRes, staffRes] = await Promise.all([
       supabase.from('UserAnswers').select('*').eq('Month', month),
       supabase.from('StaffUsers').select('Id, FullName, PreferredName, Email, StaffId, Division'),

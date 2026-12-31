@@ -103,7 +103,7 @@ vi.mock('../services/apiConfig', () => {
     throw new Error(`Unexpected table mock: ${table}`);
   });
 
-  return { supabase: { from } };
+  return { supabase: { from }, IS_LOCAL_SSMS: false };
 });
 
 import { supabaseProvider } from '../services/providers/supabase/supabaseProvider';

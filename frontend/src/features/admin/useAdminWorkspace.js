@@ -121,7 +121,7 @@ export function useAdminWorkspace({ visitorStats } = {}) {
 
   const fetchGlossary = useCallback(async () => {
     try {
-      const direct = await getGlossary();
+      const direct = await getGlossary({ raw: true });
       if (Array.isArray(direct)) setGlossaryTerms(direct);
       markSectionLoaded('glossary');
     } catch (e) {
@@ -131,7 +131,7 @@ export function useAdminWorkspace({ visitorStats } = {}) {
 
   const fetchInfographics = useCallback(async (force = false) => {
     try {
-      const direct = await getInfographics({ force });
+      const direct = await getInfographics({ force, raw: true });
       if (Array.isArray(direct)) setInfographics(direct);
       markSectionLoaded('infographics');
     } catch (err) {
